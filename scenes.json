@@ -1,0 +1,170 @@
+[
+ {
+  "id": "scene-01",
+  "title": "Scene 1 — Five More Minutes",
+  "body": "Time: 10:47 AM\nLocation: Harry's bedroom\n\nBirds chirping. A ceiling fan rotating slowly. Sunlight filtering through the curtains.\n\nMother: “HARRY!”\n\nI pull the blanket over my head.\n\nMother: “It's almost eleven!”\n\nHarry: “Five more minutes!”\n\nMother: “You said that an hour ago!”\n\nI reach for my phone.\n\nFourteen unread messages. Three missed calls. Twelve percent battery.\n\nAnother productive morning.\n\nIt's been two weeks since I finished my Intermediate examinations. After two years of waking up early, attending classes and studying until midnight, I finally have absolutely nothing to do.\n\nAnd honestly, I'm enjoying it.\n\nPLAYER CHOICE\n- A. Check the messages.\n- B. Go downstairs for breakfast.\n- C. Stay in bed a little longer.",
+  "group": "Chapter 1 — An Ordinary Summer",
+  "order": 5000
+ },
+ {
+  "id": "scene-02",
+  "title": "Scene 2 — The Group Chat",
+  "body": "Phone interface opens.\n\nGroup name — Academically Finished\n\nTemporary character names.\n\nRyan: Brooooo.\n\nRyan: Wake up.\n\nMaya: He's probably dead.\n\nRyan: At least he died after the exams.\n\nMaya: That's considerate of him.\n\nHarry: Unfortunately, I'm alive.\n\nRyan: THE LEGEND RETURNS.\n\nMaya: Good morning, sleeping beauty.\n\nHarry: It's still morning. Technically.\n\nRyan: We're going out today. You're coming.\n\nHarry: Where?\n\nRyan: Haven't decided yet.\n\nHarry: Excellent planning.\n\nMaya: Just be ready by four.\n\nPLAYER CHOICE\n- A. “Fine, I'll come.”\n- B. “Only if Ryan's paying.”\n- C. “I'll think about it.”\nThe selected response changes the following messages and relationship values.",
+  "group": "Chapter 1 — An Ordinary Summer",
+  "order": 6000
+ },
+ {
+  "id": "scene-03",
+  "title": "Scene 3 — Breakfast",
+  "body": "Location: Dining room\n\nDad is sitting at the dining table, reading the newspaper. Mum is in the kitchen.\n\nFather: “Look who's finally decided to join civilisation.”\n\nHarry: “Good morning to you too.”\n\nMother: “Breakfast is on the table.”\n\nI sit down.\n\nFather: “Any plans for today?”\n\nHarry: “Going out with Ryan and Maya.”\n\nDad lowers his newspaper.\n\nFather: “Voluntarily?”\n\nHarry: “Unfortunately, no.”\n\nMum laughs.\n\nShe brings another plate from the kitchen. I notice her rubbing her wrist.\n\nHarry: “Is it hurting again?”\n\nMother: “Just a little.”\n\nHarry: “Sit down. I'll wash the dishes.”\n\nMother: “Since when?”\n\nHarry: “Don't make me reconsider.”",
+  "group": "Chapter 1 — An Ordinary Summer",
+  "order": 7000
+ },
+ {
+  "id": "scene-04",
+  "title": "Scene 4 — The Drawer",
+  "body": "Time: 12:15 PM\nLocation: Harry's bedroom\n\nFree exploration begins.\n\nThe player can interact with:\n- Laptop\n- Bookshelf\n- Examination papers\n- Wardrobe\n- Study table\n- Headphones\nWhile searching for my earphones, I open the bottom drawer of my study table.\n\nSomething catches my attention.\n\nA small handmade bracelet.\n\nThe threads have faded over the years. One of the knots is almost coming undone.\n\nI pick it up.\n\nBackground sounds gradually fade.\nGirl's voice: “You're so irritating! I was going to give it to you tomorrow!”\n\nA brief visual flash of a rainy railway platform.\n\nI run my thumb across the bracelet.\n\nSeven years.\n\nSometimes I wonder what she'd look like now.\n\nWhether she'd still laugh at her own jokes. Whether she'd remember all those stupid arguments we used to have.\n\nWhether she'd remember me.\n\nPhone notification.\n\nRyan: Don't cancel. Seriously.\n\nI put the bracelet back.\n\nHarry: “Idiot.”\n\nThe background sounds return.",
+  "group": "Chapter 1 — An Ordinary Summer",
+  "order": 8000
+ },
+ {
+  "id": "scene-05",
+  "title": "Scene 5 — Getting Ready",
+  "body": "Time: 3:42 PM\n\nI stand in front of the mirror.\n\nMy hair refuses to cooperate.\n\nPLAYER CHOICE — Outfit selection\n- A. Black T-shirt and blue jeans.\n- B. White oversized shirt and black trousers.\n- C. Grey T-shirt with an open checked shirt.\nWhile getting ready, I hear Mum calling from downstairs.\n\nMother: “Harry! Come here for a second!”",
+  "group": "Chapter 1 — An Ordinary Summer",
+  "order": 9000
+ },
+ {
+  "id": "scene-06",
+  "title": "Scene 6 — A Small Favour",
+  "body": "Location: Living room\n\nMother: “Your uncle called. He's arriving this evening.”\n\nHarry: “Today?”\n\nMother: “Apparently, he forgot to inform us yesterday.”\n\nFather: “Runs in the family.”\n\nMum gives him a look.\n\nMother: “Your father has some work. Can you pick him up on your way back?”\n\nHarry: “Yeah, sure. Where?”\n\nMother: “The railway station.”\n\nI stop tying my shoelaces.\n\nHarry: “Which one?”\n\nShe hesitates.\n\nMother: “The old central station.”\n\nThe sound of the television becomes distant.\n\nFor a moment, I can hear rain.\n\nThen I realise it's just the pressure cooker in the kitchen.\n\nMother: “Harry?”\n\nHarry: “Yeah. What time?”\n\nMother: “Around nine.”\n\nFather: “You don't have to go. I'll manage something.”\n\nHarry: “It's fine, Dad.”\n\nI finish tying my shoes.\n\nHarry: “It's just a railway station.”",
+  "group": "Chapter 1 — An Ordinary Summer",
+  "order": 10000
+ },
+ {
+  "id": "scene-07",
+  "title": "Scene 7 — The Reunion",
+  "body": "Time: 4:10 PM\nLocation: Outside a café\n\nRyan is already standing outside, holding two drinks.\n\nMaya is sitting on a nearby bench, scrolling through her phone.\n\nRyan: “Ten minutes late.”\n\nHarry: “You should be grateful I came.”\n\nMaya: “We are. We were considering putting up missing posters.”\n\nI smile.\n\nRyan hands me a drink.\n\nHarry: “What's this?”\n\nRyan: “Your favourite.”\n\nI take a sip.\n\nHarry: “I hate this flavour.”\n\nRyan: “Then why do you always drink it?”\n\nHarry: “Because you keep buying it.”\n\nMaya nearly chokes on her drink.",
+  "group": "Chapter 1 — An Ordinary Summer",
+  "order": 11000
+ },
+ {
+  "id": "scene-08",
+  "title": "Scene 8 — An Afternoon with Friends",
+  "body": "Time: 4:30–7:30 PM\n\nFree-roam and relationship-building section.\n\nThe player can choose activities.\nActivity\tGameplay\nVisit the arcade\tMini-games and friendly competition\nExplore a bookstore\tCharacter interests and optional conversations\nHave street food\tGroup conversations\nWalk around the park\tPrivate conversations\nVisit a gift shop\tPurchase items for characters\nEach activity consumes in-game time. The player cannot complete everything in a single playthrough.\n\nCertain conversations reveal details about Harry's friendships, college ambitions and personality.",
+  "group": "Chapter 1 — An Ordinary Summer",
+  "order": 12000
+ },
+ {
+  "id": "scene-09",
+  "title": "Scene 9 — Something on Your Mind?",
+  "body": "Time: 7:45 PM\nLocation: Park bench\n\nRyan has gone to buy something to eat.\n\nMaya sits beside me.\n\nMaya: “You've checked the time about fifteen times today.”\n\nHarry: “Have I?”\n\nMaya: “Sixteen.”\n\nI lower my phone.\n\nMaya: “Something wrong?”\n\nPLAYER CHOICE\n- A. Tell her about visiting the railway station.\n- B. Tell her about Hermione.\n- C. Change the subject.\nIf the player chooses B\n\nHarry: “Do you ever wonder what happened to someone you haven't seen in years?”\n\nMaya: “Sometimes. Why?”\n\nHarry: “There was this girl I used to know when I was a kid.”\n\nMaya: “Childhood crush?”\n\nI look down at the pavement.\n\nHarry: “Childhood friend.”\n\nShe notices my expression.\n\nMaya: “Sorry. Go on.”\n\nFor a moment, I consider telling her everything.\n\nHarry: “Maybe some other time.”\n\nMaya: “Okay.”\n\nShe doesn't push me.\n\nI appreciate that.\n\nHidden trust with Maya increases.",
+  "group": "Chapter 1 — An Ordinary Summer",
+  "order": 13000
+ },
+ {
+  "id": "scene-10",
+  "title": "Scene 10 — The Message",
+  "body": "Time: 8:23 PM\n\nMy phone vibrates.\n\nMum: Your uncle's train is delayed. Expected arrival at 10:30 PM.\n\nHarry: Seriously?\n\nMum: Sorry, dear. You can come home first if you want.\n\nRyan: “What's happened?”\n\nHarry: “I have to pick up my uncle from the station.”\n\nRyan: “We'll come with you.”\n\nHarry: “You don't have to.”\n\nRyan: “I know. I'm bored.”\n\nMaya: “Such a supportive friend.”\n\nA distant rumble of thunder interrupts us.\n\nDark clouds have gathered above the city.",
+  "group": "Chapter 1 — An Ordinary Summer",
+  "order": 14000
+ },
+ {
+  "id": "scene-11",
+  "title": "Scene 11 — The Rain",
+  "body": "Time: 9:48 PM\n\nThe rain begins.\n\nWe take shelter beneath a closed shop's awning.\n\nRyan is complaining about his new shoes.\n\nMaya is trying to book a cab.\n\nI stare at the rain.\n\nSomething about tonight feels familiar.\n\nThe smell of wet concrete.\n\nThe occasional flash of lightning.\n\nThe cold wind against my face.\n\nMy fingers instinctively reach towards my wrist.\n\nFor some reason, I wish I'd brought the bracelet.\n\nMaya: “Harry?”\n\nHarry: “Hmm?”\n\nMaya: “Cab's here.”",
+  "group": "Chapter 1 — An Ordinary Summer",
+  "order": 15000
+ },
+ {
+  "id": "scene-12",
+  "title": "Scene 12 — Seven Years Later",
+  "body": "Time: 10:12 PM\nLocation: Central Railway Station\n\nThe cab comes to a stop.\n\nDriver: “We've arrived.”\n\nThrough the rain-covered window, I see the station.\n\nThe building has been repainted. There are new shops outside, electronic display boards and brighter lights.\n\nBut the old clock above the entrance is still there.\n\nExactly as I remember it.\n\nRyan: “Come on, man. We're getting soaked.”\n\nI step out of the cab.\n\nFor a brief moment, a child's laughter cuts through the noise of the crowd.\n\nI turn around.\n\nNobody.\n\nMaya: “You okay?”\n\nHarry: “Yeah.”\n\nI look towards the entrance.\n\nThe camera slowly pulls back, revealing the railway station beneath the stormy sky.\n\nIt's been seven years since I last stood here.\n\nSeven years since Hermione disappeared.\n\nAnd tonight, for the first time in seven years, I'm going back inside.\n\nFade to black.\nTHE LAST TRAIN\nTitle sequence begins.",
+  "group": "Chapter 1 — An Ordinary Summer",
+  "order": 16000
+ },
+ {
+  "id": "scene-13",
+  "title": "Scene 13 — Inside the Station",
+  "body": "Time — 10:15 PM\n\nThe title sequence fades into the sound of railway announcements, distant conversations and rainfall.\n\nThe station is less crowded than I remember.\n\nA few passengers are sleeping on benches. Families are sitting beside their luggage. A handful of vendors are still selling tea and snacks.\n\nRyan: “I expected this place to be packed.”\n\nMaya: “Probably because of the rain.”\n\nRyan looks around.\n\nRyan: “Anyone want some tea?”\n\nMaya: “Get me one.”\n\nHarry: “I'm good.”\n\nThey walk towards a nearby stall.\n\nI find an empty bench and sit down.\n\nAcross from me, two children are running around a small toy stall while their parents call them back.\n\nThe little girl is hiding something behind her back. The boy keeps trying to see what it is.\n\nI smile without realising it.",
+  "group": "Chapter 2 — Platform 7",
+  "order": 17000
+ },
+ {
+  "id": "scene-14",
+  "title": "Scene 14 — A Cup of Tea",
+  "body": "Maya: “Harry?”\n\nMaya: “Hellooo? Earth to Harry?”\n\nI look up.\n\nMaya is holding a cup of tea in front of me.\n\nHarry: “I said I didn't want one.”\n\nMaya: “I know. Take it.”\n\nRyan sits beside me, opening a packet of chips.\n\nRyan: “Bro was having an entire character development arc while we were gone.”\n\nHarry: “Shut up.”\n\nMaya sits on my other side.\n\nMaya: “You okay?”\n\nHarry: “Yeah. Just remembered something.”\n\nI take a sip.\n\nHarry: “Too much sugar.”\n\nMaya: “Give it back then.”\n\nHarry: “I never said I wouldn't drink it.”",
+  "group": "Chapter 2 — Platform 7",
+  "order": 18000
+ },
+ {
+  "id": "scene-15",
+  "title": "Scene 15 — Platform 7",
+  "body": "Time — 10:18 PM\n\nRyan: “Which platform is your uncle arriving at?”\n\nI check the arrival board.\n\nHarry: “Seven.”\n\nI pause.\n\nSeven?\n\nMaya: “Isn't that on the other side?”\n\nRyan: “Great. More walking.”\n\nWe head towards the footbridge.\n\nAs we climb the stairs, I glance towards Platform 7.\n\nNew benches. LED lights. Electronic display boards. Small food stalls.\n\nThe last time I was here, its entrance was blocked by rusted barricades.\n\nWeeds had grown between the tracks.\n\nI'd heard they renovated it around five years ago.\n\nMaya: “Harry, come on!”\n\nHarry: “Coming.”",
+  "group": "Chapter 2 — Platform 7",
+  "order": 19000
+ },
+ {
+  "id": "scene-16",
+  "title": "Scene 16 — Another Delay",
+  "body": "Time — 10:27 PM\n\nWe find an empty bench near a tea stall.\n\nAn elderly man is reading a newspaper opposite us. A little boy is playing with a red toy car while his mother talks on the phone.\n\nRyan stretches his legs.\n\nRyan: “Three minutes. Finally.”\n\nMy phone rings.\n\nIncoming call — Uncle\n\nHarry: “Hello?”\n\nUncle: “Harry, have you reached the station?”\n\nHarry: “Yeah. We're waiting on Platform 7.”\n\nUncle: “Sorry, we're stuck somewhere outside the city. There's been another delay because of the rain.”\n\nI close my eyes.\n\nHarry: “How long?”\n\nUncle: “Probably another hour. Maybe longer.”\n\nRyan looks at my expression.\n\nRyan: “No. Don't tell me.”\n\nI end the call.\n\nHarry: “Another hour.”\n\nRyan: “I'm going to start charging your family for my time.”\n\nMaya: “You've done absolutely nothing today.”\n\nRyan: “Exactly. And now I'm doing nothing here.”",
+  "group": "Chapter 2 — Platform 7",
+  "order": 20000
+ },
+ {
+  "id": "scene-17",
+  "title": "Scene 17 — Killing Time",
+  "body": "Time — 10:35 PM\nPLAYER EXPLORATION\nThe player can freely explore Platform 7.\nInteraction\tGameplay\nTalk to Ryan\tFriendship development and conversations\nSpend time with Maya\tPersonal conversations and relationship development\nVisit the food stall\tPurchase consumable items\nExamine the railway map\tDiscover the station layout\nExplore the platform\tFind remnants of its old structure\nCheck the phone\tMessages from family and friends\nHelp another passenger\tOptional character interaction\nEach activity advances in-game time. Earlier choices influence available conversations.",
+  "group": "Chapter 2 — Platform 7",
+  "order": 21000
+ },
+ {
+  "id": "scene-18",
+  "title": "Scene 18 — Two Initials",
+  "body": "Time — 11:32 PM\n\nThe rain has grown considerably heavier.\n\nRyan is playing a game on his phone. Maya is scrolling through photographs from earlier today.\n\nI walk towards one of the pillars supporting the platform roof.\n\nSomething catches my attention.\n\nBeneath a layer of peeling paint are several old scratches.\n\nI run my fingers across them.\n\nH + H\n\nI stare at them for a few seconds.\n\nThey're still here.\n\nMaya: “Found something?”\n\nI turn around.\n\nShe's standing behind me.\nPLAYER CHOICE\n- A. “Something from my childhood.”\n- B. “Someone I knew carved this.”\n- C. “Nothing important.”\nIf the player previously selected option B in Scene 9, additional dialogue becomes available.\n\nMaya: “Is this about that childhood friend you mentioned?”\n\nI look at her.\n\nHarry: “You're surprisingly observant.”\n\nMaya: “You're surprisingly bad at hiding things.”\n\nI smile.\n\nHarry: “Maybe.”\n\nHidden trust with Maya increases.",
+  "group": "Chapter 2 — Platform 7",
+  "order": 22000
+ },
+ {
+  "id": "scene-19",
+  "title": "Scene 19 — Something Feels Wrong",
+  "body": "Time — 11:51 PM\n\nRyan: “Seriously?”\n\nHe repeatedly taps his phone.\n\nHarry: “What?”\n\nRyan: “My internet's gone. I was winning.”\n\nMaya: “Mine too.”\n\nI check my phone.\n\nNo signal.\n\nHarry: “Probably the weather.”\n\nThunder echoes across the station.\n\nThe lights flicker.\n\nOnce.\n\nTwice.\n\nThe elderly man opposite us looks up from his newspaper.\n\nThe vendor begins pulling a plastic sheet over his stall.\n\nEverything seems normal.\n\nUntil I hear it.\n\nA faint humming sound.\n\nLow and continuous.\n\nMy fingers tighten around my phone.\n\nI know that sound.",
+  "group": "Chapter 2 — Platform 7",
+  "order": 23000
+ },
+ {
+  "id": "scene-20",
+  "title": "Scene 20 — 11:59 PM",
+  "body": "Background music gradually fades.\n\nThe humming becomes louder.\n\nThe announcement system crackles.\n\nAnnouncement: “Attention please… the train arriving at platform num—”\n\nThe voice stretches unnaturally before dissolving into static.\n\nRyan: “What the hell was that?”\n\nA sudden flash of lightning illuminates the platform.\n\nThe electricity goes out.\n\nMaya: “Harry?”\n\nI stand up.\n\nMy heart begins beating faster.\n\nFor a few seconds, there's complete darkness.\n\nThen the emergency lights come on.",
+  "group": "Chapter 2 — Platform 7",
+  "order": 24000
+ },
+ {
+  "id": "scene-21",
+  "title": "Scene 21 — Where Is Everyone?",
+  "body": "The bench opposite us is empty.\n\nThe elderly man's newspaper lies open on the floor.\n\nThe little boy's red toy car slowly rolls across the platform before hitting my shoe.\n\nI look towards the tea stall.\n\nA half-filled cup sits on the counter.\n\nSteam is still rising from it.\n\nBut the vendor is gone.\n\nEveryone is gone.\n\nRyan: “Guys…”\n\nHe slowly turns around.\n\nRyan: “Where did everybody go?”\n\nMaya: “HELLO?!”\n\nHer voice echoes across the empty station.\n\nNo response.\n\nRyan: “They were literally sitting right there!”\n\nMaya grabs my arm.\n\nMaya: “Harry, we should leave.”\n\nI barely hear her.\n\nI'm looking at the rain.\n\nA droplet is suspended inches away from my face.\n\nI slowly reach towards it.\n\nIt breaks against my fingertip.\n\nThousands of raindrops hang motionless beyond the platform roof.\nIt's happening again.",
+  "group": "Chapter 2 — Platform 7",
+  "order": 25000
+ },
+ {
+  "id": "scene-22",
+  "title": "Scene 22 — The Arrival",
+  "body": "A deep metallic vibration travels through the platform.\n\nThe station clock begins spinning backwards.\n\nThe air around the tracks distorts, almost as if we're looking through rippling water.\n\nMaya: “Harry, what's happening?”\n\nI don't answer.\n\nTwo golden headlights emerge from the darkness.\n\nThe sound of approaching wheels grows louder.\n\nAn enormous vintage train slowly enters Platform 7.\n\nDark metallic carriages.\n\nGolden window frames.\n\nDim purple lights illuminating the compartments.\n\nThe same train.\n\nThe train nobody believed existed.\n\nThe train I've spent years trying to convince myself I imagined.\n\nIt comes to a complete stop.\n\nWith a heavy mechanical sound, the doors slide open.",
+  "group": "Chapter 2 — Platform 7",
+  "order": 26000
+ },
+ {
+  "id": "scene-23",
+  "title": "Scene 23 — No Hesitation",
+  "body": "I start walking.\n\nRyan: “Harry?”\n\nI walk faster.\n\nMaya: “Harry! Where are you going?”\n\nRyan: “Dude, wait!”\n\nFor seven years, I've imagined this moment.\n\nI've wondered what I could have done differently that night.\n\nWhat would have happened if I'd followed her?\n\nWhat would have happened if I'd taken one more step?\n\nAnd now it's here.\n\nI step inside.",
+  "group": "Chapter 2 — Platform 7",
+  "order": 27000
+ },
+ {
+  "id": "scene-24",
+  "title": "Scene 24 — Three Passengers",
+  "body": "Ryan: “ARE YOU INSANE?!”\n\nI hear footsteps behind me.\n\nRyan grabs my shoulder.\n\nRyan: “Get out! We don't even know what this thing is!”\n\nHarry: “I do.”\n\nRyan: “What?”\n\nMaya steps inside behind him.\n\nMaya: “Both of you, come back. We need to—”\n\nCLANK.\n\nThe doors slam shut.\n\nRyan immediately turns around and pulls at the handle.\n\nRyan: “Oh, you've got to be kidding me.”\n\nMaya repeatedly presses the button beside the door.\n\nNothing happens.\n\nThe train begins moving.\n\nThrough the window, I watch Platform 7 slowly disappear.\n\nThe benches.\n\nThe tea stall.\n\nThe old station clock.\n\nEverything fades into darkness.\n\nMaya: “Harry…”\n\nI turn towards her.\n\nMaya: “What did you mean when you said you knew what this was?”\n\nSeveral seconds of silence.\n\nHarry: “This is the train she disappeared on.”\n\nRyan: “Who?”\n\nI look down at my empty wrist.\n\nHarry: “Hermione.”\n\nThe sound of railway wheels gradually transforms into heavy rainfall.\n\nA little girl's laughter is heard.\n\nFade to black.",
+  "group": "Chapter 2 — Platform 7",
+  "order": 28000
+ }
+]
