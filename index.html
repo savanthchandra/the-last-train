@@ -89,7 +89,7 @@ function show(){const s=S[cur],W=mode==='write'&&!ro;$('bw').hidden=$('br').hidd
  for(const [i,k] of [['nt','title'],['ng','group'],['nb','body']])if($(i).value!==s[k])$(i).value=s[k];
  const a=groups().get(s.group)||[],i=a.indexOf(s);$('up').disabled=i<1;$('dn').disabled=i>a.length-2;count();if(W)grow();else read(a)}
 function open(id,user){const moved=id!==cur;cur=id;if(user)hold=Date.now()+1000;ls.set('last',id);history.replaceState(null,'','#'+id);if(user){$('nav').className='';$('list-btn').setAttribute('aria-expanded',false)}nav();show();if(moved&&mode==='write'&&!ro)fade($('edit'));
- if(user){if(mode==='read'||ro)document.querySelector('[data-r="'+id+'"]')?.scrollIntoView({behavior:how()});else{const m=document.querySelector('main').offsetTop-70;if(scrollY>m)scrollTo(0,m)}}}
+ if(user){if(mode==='read'||ro)document.querySelector('[data-r="'+id+'"]')?.scrollIntoView({behavior:user===2?'instant':how()});else{const m=document.querySelector('main').offsetTop-70;if(scrollY>m)scrollTo(0,m)}}}
 function add(g){const L=live(),c=S[cur],id='s-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);let order=(L.at(-1)?.order||0)+1000;
  if(!g&&c){const n=L[L.indexOf(c)+1];if(n)order=(c.order+n.order)/2}
  S[id]={id,title:'Untitled scene',body:'',group:g||c?.group||'Chapter 1',order,trash:false};mode='write';touch(id,0);open(id,1);$('nt').focus();$('nt').select()}
@@ -105,7 +105,7 @@ function read(a){const r=$('read');r.replaceChildren();for(const s of a){const h
  // At the end of a chapter, offer the next one.
  const all=[...groups()],nx=all[all.findIndex(([g])=>g===a[0]?.group)+1];if(!ro||!nx)return;
  const b=el('button','next');b.append(el('small','','Next chapter'),el('span','',nx[0]+' →'));
- b.onclick=()=>{open(nx[1][0].id,1);const h=r.querySelector('h2');h.tabIndex=-1;h.focus({preventScroll:true});top()};r.append(b)}
+ b.onclick=()=>{open(nx[1][0].id,2);const h=r.querySelector('h2');h.tabIndex=-1;h.focus({preventScroll:true})};r.append(b)}
 for(const [i,k] of [['nt','title'],['ng','group'],['nb','body']])$(i).oninput=()=>{const s=S[cur];if(!s)return;s[k]=$(i).value;touch(cur);if(k==='title')document.querySelector('nav [data-id="'+cur+'"]').textContent=s.title||'Untitled';if(k==='body'){count();grow()}};
 $('ng').onchange=()=>{nav();show()};
 $('up').onclick=()=>move(-1);$('dn').onclick=()=>move(1);
