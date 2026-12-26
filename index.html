@@ -43,6 +43,8 @@ textarea{display:block;width:100%;min-height:55vh;margin:18px 0 28px;padding:0;b
 #read .ch{border-top:1px solid var(--line);padding:11px 0;margin:0}#read .ch:has(+:not(.ch)){border-bottom:1px solid var(--line);margin-bottom:24px}
 #read .lab{color:var(--red);font:600 14px Inter,sans-serif;margin:30px 0 10px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:16px;border-bottom:1px solid var(--line);padding:9px 0;font:15px/1.45 Inter,sans-serif}
+#read .opt{display:block;width:100%;padding:12px 14px;margin:0 0 8px;border:1px solid var(--line);text-align:left;color:var(--ink);font:15px/1.45 Inter,sans-serif}#read .opt:hover{border-color:var(--red);background:var(--soft)}
+#read .picked{display:flex;gap:16px;align-items:center;justify-content:space-between;background:var(--soft);border-radius:4px;padding:4px 2px 4px 14px;margin-bottom:24px;font:15px/1.45 Inter,sans-serif}#read .picked:focus{outline:0}#read .picked button{flex:none;font-size:14px}#read .picked button:hover{background:none}
 #read .next{display:block;width:100%;margin-top:56px;padding:20px 0;border-top:1px solid var(--line);border-radius:0;text-align:left;color:var(--ink);font:400 clamp(22px,3vw,28px)/1.25 var(--serif)}#read .next:hover{background:none;color:var(--red)}.next small{display:block;margin-bottom:6px;font:600 14px Inter,sans-serif;color:var(--red)}#read h2:focus{outline:0}
 #list-btn{display:none}
 nav{position:sticky;top:54px;align-self:start;max-height:calc(100vh - 54px);overflow-y:auto;scrollbar-width:thin;margin-left:-12px;padding:4px 0 24px 12px}
@@ -52,7 +54,7 @@ button,#ng{transition:color .2s,background-color .2s,box-shadow .25s,opacity .2s
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
 <header class="g"><canvas id="sky" aria-hidden="true"></canvas><h1>The Last Train</h1></header>
-<div class="bar g"><button id="list-btn" aria-expanded="false">Scenes</button><button id="bw" class="on">Write</button><button id="br">Read</button><button id="dl" hidden>Download</button><span id="stat" role="status">Opening the story…</span></div>
+<div class="bar g"><button id="list-btn" aria-expanded="false">Scenes</button><button id="bw" class="on">Write</button><button id="br">Read</button><button id="dl" hidden>Download</button><button id="again" hidden>Start over</button><span id="stat" role="status">Opening the story…</span></div>
 <main class="g"><nav id="nav" aria-label="Scenes"></nav>
 <section><div id="note" hidden></div>
 <div id="edit" hidden><input id="nt" aria-label="Scene title" placeholder="Scene title"><label id="gl">Chapter <input id="ng" list="gs"><datalist id="gs"></datalist></label>
@@ -94,18 +96,46 @@ function add(g){const L=live(),c=S[cur],id='s-'+Date.now().toString(36)+Math.ran
  if(!g&&c){const n=L[L.indexOf(c)+1];if(n)order=(c.order+n.order)/2}
  S[id]={id,title:'Untitled scene',body:'',group:g||c?.group||'Chapter 1',order,trash:false};mode='write';touch(id,0);open(id,1);$('nt').focus();$('nt').select()}
 function move(d){const s=S[cur],a=groups().get(s.group),o=a[a.indexOf(s)+d];if(!o)return;[s.order,o.order]=[o.order,s.order];touch(s.id,0);touch(o.id,0);nav();show()}
-function read(a){const r=$('read');r.replaceChildren();for(const s of a){const h=el('h2','',s.title);h.dataset.r=s.id;h.style.scrollMarginTop='80px';r.append(h);
- for(const l of s.body.split('\n')){if(!l.trim())continue;let m;
-  if(/^(Time|Location)(:| —)/.test(l))r.append(el('p','slug',l));
-  else if(/^player (choice|exploration)/i.test(l))r.append(el('p','lab',l));
-  else if(m=l.match(/^- (.*)/))r.append(el('p','ch',m[1]));
-  else if(l.includes('\t')){const d=el('div','two');for(const c of l.split('\t'))d.append(el('span','',c));r.append(d)}
-  else if(!/^Editor/.test(l)&&(m=l.match(/^([A-Z][\w’' ]{0,22}):\s*(.+)/))){const q=/^["“]/.test(m[2]),p=el('p',q?'say':'msg'+(m[1]==='Harry'?' me':''));p.append(el('b','',m[1]),m[2]);r.append(p)}
-  else r.append(el('p','',l))}}
- // At the end of a chapter, offer the next one.
+// One line of the script, drawn the way it should look.
+function line(l){let m;
+ if(/^(Time|Location)(:| —)/.test(l))return el('p','slug',l);
+ if(/^player (choice|exploration)/i.test(l))return el('p','lab',l);
+ if(m=l.match(/^- (.*)/))return el('p','ch',m[1]);
+ if(l.includes('\t')){const d=el('div','two');for(const c of l.split('\t'))d.append(el('span','',c));return d}
+ if(!/^Editor/.test(l)&&(m=l.match(/^([A-Z][\w’' ]{0,22}):\s*(.+)/))){const q=/^["“]/.test(m[2]),p=el('p',q?'say':'msg'+(m[1]==='Harry'?' me':''));p.append(el('b','',m[1]),m[2]);return p}
+ return el('p','',l)}
+// The reader's answers, kept on their own device, e.g. {"scene-09":"B"}.
+let picks=ls.get('picks')||{};
+const OPT=/^- ([A-Z])\. (.*)/;
+// Is this line a condition such as "If A"? Returns true or false for whether its part should show, or null for an ordinary line.
+function when(l,pick,letters,last){let m;
+ if(l==='End if')return true;
+ if(l==='Otherwise')return !last;
+ if(m=l.match(/^If (?:the player chooses )?([A-Z])$/))return pick===m[1];
+ if(m=l.match(/^If .*\boption ([A-Z]) in Scene (\d+)/))return picks['scene-'+m[2].padStart(2,'0')]===m[1];
+ if(l==='If Harry opened up to Maya in Scene 9')return picks['scene-09']==='B';
+ if((m=l.match(/^([A-Z])\. /))&&letters.includes(m[1]))return pick===m[1];
+ return null}
+function choose(key,letter){if(letter)picks[key]=letter;else delete picks[key];ls.set('picks',picks);show();
+ const f=$('read').querySelector(letter?'[data-pick="'+key+'"]':'[data-opt="'+key+'"]');f?.focus({preventScroll:true});
+ if(letter&&!calm.matches)for(let e=f?.nextElementSibling,i=0;e&&i<12;e=e.nextElementSibling,i++)fade(e)}
+function read(a){const r=$('read'),from=a.findIndex(s=>s.id===cur);r.replaceChildren();$('again').hidden=!Object.keys(picks).length;
+ for(const [i,s] of a.entries()){const h=el('h2','',s.title);h.dataset.r=s.id;h.style.scrollMarginTop='80px';r.append(h);
+  const L=s.body.split('\n').filter(l=>l.trim());let on=true,last=false,pick,letters=[],n=0,wait=false;
+  for(let j=0;j<L.length;j++){
+   if(OPT.test(L[j])){const o=[];while(j<L.length&&OPT.test(L[j]))o.push(L[j++].match(OPT));j--;if(!on)continue;
+    const key=s.id+(n++?':'+n:'');letters=o.map(m=>m[1]);pick=letters.includes(picks[key])?picks[key]:null;
+    if(!pick){for(const m of o){const b=el('button','opt',m[2]);b.dataset.opt=key;b.onclick=()=>choose(key,m[1]);r.append(b)}wait=true;break}
+    const d=el('div','picked'),c=el('button','','Change');d.dataset.pick=key;d.tabIndex=-1;c.setAttribute('aria-label','Change this answer');c.onclick=()=>choose(key);d.append(el('span','',o.find(m=>m[1]===pick)[2]),c);r.append(d);continue}
+   const w=when(L[j],pick,letters,last);
+   if(w!==null){on=last=w;continue}
+   if(on)r.append(line(L[j]))}
+  // Nothing after an unanswered choice is shown, unless the reader jumped past it from the scene list.
+  if(wait&&i>=from)return}
  const all=[...groups()],nx=all[all.findIndex(([g])=>g===a[0]?.group)+1];if(!ro||!nx)return;
  const b=el('button','next');b.append(el('small','','Next chapter'),el('span','',nx[0]+' →'));
  b.onclick=()=>{open(nx[1][0].id,2);const h=r.querySelector('h2');h.tabIndex=-1;h.focus({preventScroll:true})};r.append(b)}
+$('again').onclick=()=>{const old=picks,at=cur;picks={};ls.set('picks',picks);open(live()[0].id,2);say('Your choices were cleared.','Undo',()=>{picks=old;ls.set('picks',picks);open(at,2)})};
 for(const [i,k] of [['nt','title'],['ng','group'],['nb','body']])$(i).oninput=()=>{const s=S[cur];if(!s)return;s[k]=$(i).value;touch(cur);if(k==='title')document.querySelector('nav [data-id="'+cur+'"]').textContent=s.title||'Untitled';if(k==='body'){count();grow()}};
 $('ng').onchange=()=>{nav();show()};
 $('up').onclick=()=>move(-1);$('dn').onclick=()=>move(1);
@@ -115,7 +145,7 @@ $('bw').onclick=()=>{shut();if(mode==='write')return;let id=cur;if(Date.now()>ho
 $('br').onclick=()=>{shut();if(mode==='read')return;mode='read';show();const h=document.querySelector('[data-r="'+cur+'"]');if(h&&h!==h.parentNode.firstChild)h.scrollIntoView();else top();fade($('read'))};
 const place=()=>{$('nav').style.top=Math.max(0,document.querySelector('.bar').getBoundingClientRect().bottom)+'px'};addEventListener('scroll',place,{passive:true});addEventListener('resize',place);
 $('list-btn').onclick=()=>{place();const o=$('nav').classList.toggle('open');$('list-btn').setAttribute('aria-expanded',o)};
-$('dl').onclick=async()=>{let t='THE LAST TRAIN\n';for(const [g,a] of groups())t+='\n\n'+g+'\n\n'+a.map(s=>s.title+'\n\n'+s.body).join('\n\n');try{await dls.save({filename:'The Last Train.txt',data:t})}catch(e){if(e.code!=='declined')say('The download did not work. Please try again.')}};
+$('dl').onclick=async()=>{let t='THE LAST TRAIN\n';for(const [g,a] of groups())t+='\n\n'+g+'\n\n'+a.map(s=>s.title+'\n\n'+s.body.replace(/\n\nEnd if(?=\n)/g,'')).join('\n\n');try{await dls.save({filename:'The Last Train.txt',data:t})}catch(e){if(e.code!=='declined')say('The download did not work. Please try again.')}};
 const flush=()=>{for(const id of dirty)save(id)};document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});addEventListener('pagehide',flush);
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(S[h]&&h!==cur)open(h,1)});
 function drafts(){for(const id in S){const v=ls.get('draft-'+id);if(!v)continue;if(v.body===S[id].body&&v.title===S[id].title)ls.del('draft-'+id);else{say('This device has unsaved changes to “'+S[id].title+'”.','Use them',()=>{Object.assign(S[id],v);touch(id,0);open(id)});break}}}
