@@ -45,7 +45,7 @@ textarea{display:block;width:100%;min-height:55vh;margin:18px 0 28px;padding:0;b
 .two{display:grid;grid-template-columns:1fr 1fr;gap:16px;border-bottom:1px solid var(--line);padding:9px 0;font:15px/1.45 Inter,sans-serif}
 #read .opt{display:block;width:100%;padding:12px 14px;margin:0 0 8px;border:1px solid var(--line);text-align:left;color:var(--ink);font:15px/1.45 Inter,sans-serif}#read .opt:hover{border-color:var(--red);background:var(--soft)}
 #read .picked{display:flex;gap:16px;align-items:center;justify-content:space-between;background:var(--soft);border-radius:4px;padding:4px 2px 4px 14px;margin-bottom:24px;font:15px/1.45 Inter,sans-serif}#read .picked:focus{outline:0}#read .picked button{flex:none;font-size:14px}#read .picked button:hover{background:none}
-#read .next{display:block;width:100%;margin-top:56px;padding:20px 0;border-top:1px solid var(--line);border-radius:0;text-align:left;color:var(--ink);font:400 clamp(22px,3vw,28px)/1.25 var(--serif)}#read .next:hover{background:none;color:var(--red)}.next small{display:block;margin-bottom:6px;font:600 14px Inter,sans-serif;color:var(--red)}#read h2:focus{outline:0}
+#read .chap{margin-top:120px;padding-top:40px;border-top:1px solid var(--line)}#read .chap:first-child{padding-top:0;border:0}.chap small{display:block;margin-bottom:10px;font:600 14px/1.4 Inter,sans-serif;color:var(--red)}
 #list-btn{display:none}
 nav{position:sticky;top:54px;align-self:start;max-height:calc(100vh - 54px);overflow-y:auto;scrollbar-width:thin;margin-left:-12px;padding:4px 0 24px 12px}
 button,#ng{transition:color .2s,background-color .2s,box-shadow .25s,opacity .2s}
@@ -63,7 +63,7 @@ button,#ng{transition:color .2s,background-color .2s,box-shadow .25s,opacity .2s
 <div id="read" hidden></div><p id="empty" hidden>No scenes yet. Add one from the scene list.</p></section></main>
 <script>{
 const $=i=>document.getElementById(i),S={},dirty=new Set(),busy=new Set(),tm={};
-let db,dls,cur=location.hash.slice(1),hold=0,mode='write',ready=false,ro=true;
+let db,dls,cur=location.hash.slice(1),hold=0,mode='write',ready=false,ro=true,far='';
 const ls={get:k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}},del:k=>{try{localStorage.removeItem(k)}catch{}}};
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const live=()=>Object.values(S).filter(s=>!s.trash&&!(ro&&s.group==='Notes')).sort((a,b)=>a.order-b.order);
@@ -89,8 +89,10 @@ function grow(){if(CSS.supports('field-sizing','content'))return;const t=$('nb')
 function show(){const s=S[cur],W=mode==='write'&&!ro;$('bw').hidden=$('br').hidden=ro;$('edit').hidden=!s||!W;$('read').hidden=!s||W;$('empty').hidden=!!s||!ready;$('bw').className=W?'on':'';$('br').className=W?'':'on';
  if(!s)return;
  for(const [i,k] of [['nt','title'],['ng','group'],['nb','body']])if($(i).value!==s[k])$(i).value=s[k];
- const a=groups().get(s.group)||[],i=a.indexOf(s);$('up').disabled=i<1;$('dn').disabled=i>a.length-2;count();if(W)grow();else read(a)}
-function open(id,user){const moved=id!==cur;cur=id;if(user)hold=Date.now()+1000;ls.set('last',id);history.replaceState(null,'','#'+id);if(user){$('nav').className='';$('list-btn').setAttribute('aria-expanded',false)}nav();show();if(moved&&mode==='write'&&!ro)fade($('edit'));
+ const a=groups().get(s.group)||[],i=a.indexOf(s);$('up').disabled=i<1;$('dn').disabled=i>a.length-2;count();if(W)grow();else read(live())}
+// The furthest scene the reader has jumped to. Unanswered choices before it do not stop the story.
+function reach(id){const L=live(),at=x=>L.findIndex(s=>s.id===x);if(at(id)>at(far))far=id}
+function open(id,user){const moved=id!==cur;cur=id;if(user)reach(id);if(user)hold=Date.now()+1000;ls.set('last',id);history.replaceState(null,'','#'+id);if(user){$('nav').className='';$('list-btn').setAttribute('aria-expanded',false)}nav();show();if(moved&&mode==='write'&&!ro)fade($('edit'));
  if(user){if(mode==='read'||ro)document.querySelector('[data-r="'+id+'"]')?.scrollIntoView({behavior:user===2?'instant':how()});else{const m=document.querySelector('main').offsetTop-70;if(scrollY>m)scrollTo(0,m)}}}
 function add(g){const L=live(),c=S[cur],id='s-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);let order=(L.at(-1)?.order||0)+1000;
  if(!g&&c){const n=L[L.indexOf(c)+1];if(n)order=(c.order+n.order)/2}
@@ -119,8 +121,8 @@ function when(l,pick,letters,last){let m;
 function choose(key,letter){if(letter)picks[key]=letter;else delete picks[key];ls.set('picks',picks);show();
  const f=$('read').querySelector(letter?'[data-pick="'+key+'"]':'[data-opt="'+key+'"]');f?.focus({preventScroll:true});
  if(letter&&!calm.matches)for(let e=f?.nextElementSibling,i=0;e&&i<12;e=e.nextElementSibling,i++)fade(e)}
-function read(a){const r=$('read'),from=a.findIndex(s=>s.id===cur);r.replaceChildren();$('again').hidden=!Object.keys(picks).length;
- for(const [i,s] of a.entries()){const h=el('h2','',s.title);h.dataset.r=s.id;h.style.scrollMarginTop='80px';r.append(h);
+function read(a){const r=$('read'),from=a.findIndex(s=>s.id===far);r.replaceChildren();$('again').hidden=!Object.keys(picks).length;
+ for(const [i,s] of a.entries()){const h=el('h2','');if(s.group!==a[i-1]?.group){h.className='chap';h.append(el('small','',s.group||'No chapter'))}h.append(s.title);h.dataset.r=s.id;h.style.scrollMarginTop='80px';r.append(h);
   const L=s.body.split('\n').filter(l=>l.trim());let on=true,last=false,pick,letters=[],n=0,wait=false;
   for(let j=0;j<L.length;j++){
    if(OPT.test(L[j])){const o=[];while(j<L.length&&OPT.test(L[j]))o.push(L[j++].match(OPT));j--;if(!on)continue;
@@ -131,19 +133,23 @@ function read(a){const r=$('read'),from=a.findIndex(s=>s.id===cur);r.replaceChil
    if(w!==null){on=last=w;continue}
    if(on)r.append(line(L[j]))}
   // Nothing after an unanswered choice is shown, unless the reader jumped past it from the scene list.
-  if(wait&&i>=from)return}
- const all=[...groups()],nx=all[all.findIndex(([g])=>g===a[0]?.group)+1];if(!ro||!nx)return;
- const b=el('button','next');b.append(el('small','','Next chapter'),el('span','',nx[0]+' →'));
- b.onclick=()=>{open(nx[1][0].id,2);const h=r.querySelector('h2');h.tabIndex=-1;h.focus({preventScroll:true})};r.append(b)}
-$('again').onclick=()=>{const old=picks,at=cur;picks={};ls.set('picks',picks);open(live()[0].id,2);say('Your choices were cleared.','Undo',()=>{picks=old;ls.set('picks',picks);open(at,2)})};
+  if(wait&&i>=from)return}}
+$('again').onclick=()=>{const old=picks,at=cur,was=far;picks={};far='';ls.set('picks',picks);open(live()[0].id,2);say('Your choices were cleared.','Undo',()=>{picks=old;far=was;ls.set('picks',picks);open(at,2)})};
 for(const [i,k] of [['nt','title'],['ng','group'],['nb','body']])$(i).oninput=()=>{const s=S[cur];if(!s)return;s[k]=$(i).value;touch(cur);if(k==='title')document.querySelector('nav [data-id="'+cur+'"]').textContent=s.title||'Untitled';if(k==='body'){count();grow()}};
 $('ng').onchange=()=>{nav();show()};
 $('up').onclick=()=>move(-1);$('dn').onclick=()=>move(1);
 $('rm').onclick=()=>{const s=S[cur];s.trash=true;touch(s.id,0);open(live()[0]?.id||'');say('Moved “'+s.title+'” to trash.','Undo',()=>{s.trash=false;touch(s.id,0);open(s.id)})};
 const top=()=>{const m=document.querySelector('main').offsetTop-54;if(scrollY>m)scrollTo(0,m)},shut=()=>{$('nav').className='';$('list-btn').setAttribute('aria-expanded',false)};
 $('bw').onclick=()=>{shut();if(mode==='write')return;let id=cur;if(Date.now()>hold)for(const h of document.querySelectorAll('#read h2'))if(h.getBoundingClientRect().top<160)id=h.dataset.r;mode='write';open(id);top();fade($('edit'))};
-$('br').onclick=()=>{shut();if(mode==='read')return;mode='read';show();const h=document.querySelector('[data-r="'+cur+'"]');if(h&&h!==h.parentNode.firstChild)h.scrollIntoView();else top();fade($('read'))};
-const place=()=>{$('nav').style.top=Math.max(0,document.querySelector('.bar').getBoundingClientRect().bottom)+'px'};addEventListener('scroll',place,{passive:true});addEventListener('resize',place);
+$('br').onclick=()=>{shut();if(mode==='read')return;mode='read';show();const h=document.querySelector('[data-r="'+cur+'"]');if(h&&cur!==live()[0]?.id)h.scrollIntoView();else top();fade($('read'))};
+const place=()=>{$('nav').style.top=Math.max(0,document.querySelector('.bar').getBoundingClientRect().bottom)+'px'};addEventListener('scroll',place,{passive:true});
+// While the reader scrolls, keep the scene list and the address on the scene they are reading.
+function follow(){if(!ready||(mode==='write'&&!ro)||Date.now()<hold)return;const H=[...document.querySelectorAll('#read h2')];let h=H[0];for(const x of H)if(x.getBoundingClientRect().top<160)h=x;
+ if(scrollY>0&&scrollY+innerHeight>=document.documentElement.scrollHeight-2)h=H.at(-1);
+ const id=h?.dataset.r;if(!id||id===cur)return;cur=id;ls.set('last',id);history.replaceState(null,'','#'+id);
+ const n=$('nav');for(const b of n.querySelectorAll('[data-id]'))b.setAttribute('aria-current',b.dataset.id===id);
+ const b=n.querySelector('[aria-current=true]');if(b&&(b.offsetTop<n.scrollTop+40||b.offsetTop+b.offsetHeight>n.scrollTop+n.clientHeight-40))n.scrollTop=b.offsetTop-n.clientHeight/2}
+let tick=0;addEventListener('scroll',()=>{if(!tick)tick=requestAnimationFrame(()=>{tick=0;follow()})},{passive:true});addEventListener('resize',place);
 $('list-btn').onclick=()=>{place();const o=$('nav').classList.toggle('open');$('list-btn').setAttribute('aria-expanded',o)};
 $('dl').onclick=async()=>{let t='THE LAST TRAIN\n';for(const [g,a] of groups())t+='\n\n'+g+'\n\n'+a.map(s=>s.title+'\n\n'+s.body.replace(/\n\nEnd if(?=\n)/g,'')).join('\n\n');try{await dls.save({filename:'The Last Train.txt',data:t})}catch(e){if(e.code!=='declined')say('The download did not work. Please try again.')}};
 const flush=()=>{for(const id of dirty)save(id)};document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});addEventListener('pagehide',flush);
@@ -155,7 +161,7 @@ function got(q){if(q.metadata.fromCache&&!ready)return;const seen=new Set,was=JS
  const first=!ready;ready=true;if(!first&&JSON.stringify(S)===was)return;
  if(first){stat(ro?'':'Saved');if(!ro)drafts()}
  if(!S[cur]||S[cur].trash)cur=(S[ls.get('last')]&&!S[ls.get('last')].trash?ls.get('last'):(S['scene-01']&&!S['scene-01'].trash?'scene-01':live()[0]?.id))||'';
- nav();show();if(first){const b=$('nav').querySelector('[aria-current=true]'),n=$('nav');if(b)n.scrollTop=b.offsetTop-n.clientHeight/2}}
+ if(first)far=cur;nav();show();if(first){if(cur!==live()[0]?.id&&(ro||mode==='read')){history.scrollRestoration='manual';hold=Date.now()+600;const go=()=>document.querySelector('[data-r="'+cur+'"]')?.scrollIntoView({behavior:'instant'}),y=(go(),scrollY);document.fonts?.ready.then(()=>{if(Math.abs(scrollY-y)<3)go()})}const b=$('nav').querySelector('[aria-current=true]'),n=$('nav');if(b)n.scrollTop=b.offsetTop-n.clientHeight/2}}
 // Public site: the story comes from scenes.json and visitors can only read it.
 async function local(){const r=await fetch('scenes.json',{cache:'no-cache'});if(!r.ok)throw Error(r.status);const all=await r.json();
  return{collection:()=>({onSnapshot:f=>f({metadata:{fromCache:false},docs:all.map(({id,...v})=>({id,data:()=>v}))})})}}
