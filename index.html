@@ -52,6 +52,10 @@ button,#ng{transition:color .2s,background-color .2s,box-shadow .25s,opacity .2s
 #note{transition:opacity .25s,translate .25s}@starting-style{#note{opacity:0;translate:0 14px}}
 @media(max-width:820px){main{grid-template-columns:minmax(0,1fr);gap:0;padding-top:26px}#list-btn{display:block}nav{display:none;position:fixed;margin:0;align-self:stretch;max-height:none;opacity:0;translate:0 -10px;transition:opacity .2s,translate .2s,display .2s allow-discrete}@starting-style{nav.open{opacity:0;translate:0 -10px}}nav.open{display:block;opacity:1;translate:0 0;position:fixed;left:0;right:0;bottom:0;z-index:2;overflow-y:auto;overscroll-behavior:contain;background:var(--bg);padding:20px max(5vw,16px) 40px}nav.open button{margin-left:0;padding-inline:0}nav.open button[aria-current=true]{padding-inline:12px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+#read details{margin:20px 0;border-block:1px solid var(--line);padding:12px 0;font:15px/1.55 Inter,sans-serif}
+#read summary{cursor:pointer;font-weight:600;padding:6px 0}
+#read h3{font:400 27px/1.25 var(--serif);margin:40px 0 18px}
+#read .trail{scroll-margin-top:90px}
 </style></head><body>
 <header class="g"><canvas id="sky" aria-hidden="true"></canvas><h1>The Last Train</h1></header>
 <div class="bar g"><button id="list-btn" aria-expanded="false">Scenes</button><button id="bw" class="on" hidden>Write</button><button id="br" hidden>Read</button><button id="dl" hidden>Download</button><button id="again" hidden>Start over</button><span id="stat" role="status">Opening the story…</span></div>
@@ -113,6 +117,7 @@ let picks=ls.get('picks')||{};
 const OPT=/^- ([A-Z])\. (.*)/;
 // Is this line a condition such as "If A"? Returns true or false for whether its part should show, or null for an ordinary line.
 function when(l,pick,letters,last){let m;
+ if(l==='If told Zubi')return exploration().told
  if(l==='End if')return true;
  if(l==='Otherwise')return !last;
  if(m=l.match(/^If (?:the player chooses )?([A-Z])$/))return pick===m[1];
@@ -123,8 +128,154 @@ function when(l,pick,letters,last){let m;
 function choose(key,letter){if(letter)picks[key]=letter;else delete picks[key];ls.set('picks',picks);show();
  const f=$('read').querySelector(letter?'[data-pick="'+key+'"]':'[data-opt="'+key+'"]');f?.focus({preventScroll:true});
  if(letter&&!calm.matches)for(let e=f?.nextElementSibling,i=0;e&&i<12;e=e.nextElementSibling,i++)fade(e)}
+// Chapter 6. Keep the reading order and purchases in the same save as earlier answers.
+const places='ABCDEF',stops=['Food Street','Entertainment Arena','Technology Marketplace','Extraterrestrial Garden','Historical Museum','Observation Deck']
+const goods={'Alien snacks':15,'Scarf':40,'Gift for Zubi':25,'Holographic camera':80,'Environmental scanner':120,'Medical kit':150,'Spatial storage bag':250,'Personal shield':350,'Companion robot':450,'Pulse rifle':600}
+function exploration(){
+ const visits=picks['scene-64']||[],cash=[500,500,500],loans=[],bag=[]
+ const balance=()=>['Harry','Ryan','Maya'].map((name,i)=>name+' · '+cash[i]).join('   /   ')
+ function wallet(parent){
+  const box=el('details'),summary=el('summary','','Wristband · '+balance())
+  box.append(summary,el('p','','Purchases · '+(bag.join(', ')||'None')),el('p','','Loans · '+(loans.join(', ')||'None')),el('p','','Visits · '+(visits.map(v=>stops[places.indexOf(v.id)]).join(', ')||'None')))
+  parent.append(box)
+ }
+ for(const v of visits){
+  if(v.id==='A')cash[1]-=15
+  if(v.id==='B'){cash[0]+=120;cash[1]+=120;cash[2]+=80}
+  if(v.id==='C'&&v.answer!=null){
+   cash[1]-=v.answer===0?250:80;cash[2]-=150
+   for(const p of v.orders||[]){
+    if(p.boots){cash[0]-=p.boots;cash[1]=50;loans.push('Ryan owes Harry '+p.boots);continue}
+    if(p.borrow){cash[p.from]-=p.borrow;cash[0]+=p.borrow;loans.push(p.borrow+' owed to '+(p.from===1?'Ryan':'Maya'))}
+    cash[0]-=goods[p.name];bag.push(p.name)
+   }
+  }
+  if(v.id==='D'){
+   if(v.loan){cash[0]+=v.loan;cash[2]-=v.loan;loans.push(v.loan+' owed to Maya for garden entry')}
+   for(let i=0;i<3;i++)cash[i]-=20
+  }
+ }
+ return {visits,cash,loans,bag,balance,wallet,told:visits.some(v=>v.id==='F'&&v.answer===2)}
+}
+function chapterSix(r,scene){
+ const parts={}
+ for(const part of scene.body.split(/^### /m).slice(1)){
+  const [key,...lines]=part.split('\n')
+  parts[key]=lines.filter(Boolean)
+ }
+ const prose=x=>r.append(line(x))
+ const readPart=k=>parts[k].forEach(prose)
+ const options=k=>parts[k].filter(x=>x.startsWith('- ')).map(x=>x.replace(/^- (?:[A-F]\. )?/,''))
+ const id=scene.id
+ function mark(key){
+  const a=el('div','trail');a.dataset.step=key;a.tabIndex=-1;r.append(a);return a
+ }
+ function update(value,key){
+  if(value.length)picks[id]=value;else delete picks[id]
+  ls.set('picks',picks)
+  show()
+  const a=r.querySelector('[data-step="'+key+'"]')
+  if(a){a.focus({preventScroll:true});a.scrollIntoView({block:'start',behavior:'instant'})}
+ }
+ function option(label,fn,parent=r){
+  const b=el('button','opt',label);b.onclick=fn;parent.append(b);return b
+ }
+ function picked(text,fn){
+  const row=el('div','picked'),b=el('button','','Change')
+  b.onclick=()=>{
+   const previous=picks[id]
+   fn()
+   say('Later stops on this route were cleared.','Undo',()=>update(previous,'visit0'))
+  };row.append(el('span','',text),b);r.append(row)
+ }
+ if(id==='scene-62'){
+  const questions=options('Ask Elias · Any order'),asked=picks[id]||[]
+  for(const [i,n] of asked.entries()){
+   if(n==='end'){mark('talk'+i);break}
+   mark('talk'+i);prose('Harry: '+questions[n]);readPart('62'+places[n])
+  }
+  mark('talk'+asked.length)
+  if(asked.at(-1)==='end'){readPart('62 — Before bed');return true}
+  questions.forEach((q,n)=>{if(!asked.includes(n))option(q,()=>update([...asked,n],'talk'+asked.length))})
+  if(asked.includes(4))option('Say goodnight →',()=>update([...asked,'end'],'talk'+asked.length))
+  return false
+ }
+ const {visits,cash,bag,balance,loans}=exploration()
+ if(id==='scene-65'){
+  readPart('65')
+  for(const v of visits)prose(options('65 — Remember the day')[places.indexOf(v.id)].split(' · ')[1])
+  readPart('65 — In the crowd');return true
+ }
+ const menu={A:'Taste something',C:'Advise Ryan',D:'At the lake',E:'Choose an exhibit',F:'Tell Zubi about home'}
+ const endings={A:'Leaving the stall',B:'The scoreboard',C:'Browse',D:'Wings',E:'The drawers',F:'The way down'}
+ const name=a=>stops[places.indexOf(a)]
+ function shop(v){
+  const box=el('details');box.open=!!v.orders?.length
+  box.append(el('summary','','Browse the stalls · '+cash[0]+' credits'))
+  const orders=v.orders||[]
+  function order(item){update([...visits.slice(0,-1),{...v,orders:item?[...orders,item]:orders.slice(0,-1)}],'stalls')}
+  if(orders.length)option('Undo last purchase',()=>order(null),box)
+  if(v.answer===0&&cash[1]<310&&!loans.length){
+   const gap=310-cash[1]
+   option('Lend Ryan '+gap+' credits for gravity boots',()=>order({boots:gap}),box).disabled=cash[0]<gap
+  }
+  for(const [item,cost] of Object.entries(goods)){
+   const borrow=Math.max(0,cost-cash[0]),from=cash[2]>cash[1]?2:1
+   const offer=borrow&&borrow<=60&&!loans.length&&cash[from]>=borrow+20
+   option(item+' · '+cost+(offer?' · Borrow '+borrow+' from '+(from===1?'Ryan':'Maya'):''),()=>order({name:item,borrow,from}),box).disabled=!!borrow&&!offer
+  }
+  mark('stalls');r.append(box)
+ }
+ const first=['A','B','C'],second=[first[(first.indexOf(visits[0]?.id)+2)%3],'D','E']
+ const third=[second[(second.indexOf(visits[1]?.id)+1)%3],'F',first.find(a=>a!==visits[0]?.id&&!second.includes(a))]
+ for(let i=0;i<3;i++){
+  const v=visits[i],period=['Morning','Afternoon','Evening'][i],pool=[first,second,third][i]
+  r.append(el('p','lab',period+' · Visit '+(i+1)+' of 3'))
+  if(!i)readPart('Morning map')
+  else{
+   const map=period+' map'
+   prose(options(map)[places.indexOf(visits[i-1].id)].split(' · ')[1])
+   prose(parts[map].at(-1).replace('{carry}',name(pool[0])).replace('{return}',name(pool[2])))
+  }
+  mark('visit'+i)
+  if(!v){
+   for(const a of pool){
+    const loan=a==='D'?Math.max(0,20-cash[0]):0
+    option(options('64')[places.indexOf(a)]+(loan?' · Borrow '+loan+' from Maya':''),()=>update([...visits,{id:a,loan}],'visit'+i)).dataset.stop=a
+   }
+   return false
+  }
+  const a=v.id,root='64'+a
+  picked(name(a),()=>update(visits.slice(0,i),'visit'+i))
+  if(v.loan)readPart('Garden loan')
+  readPart(root)
+  if(menu[a]){
+   const labels=options(menu[a])
+   mark('reply'+i)
+   if(v.answer==null){
+    labels.forEach((text,answer)=>option(text,()=>update([...visits.slice(0,i),{...v,answer}],'reply'+i)))
+    return false
+   }
+   picked(labels[v.answer],()=>update([...visits.slice(0,i),{id:a,loan:v.loan}],'reply'+i))
+   readPart(root+places[v.answer])
+  }
+  const tail=root+' — '+endings[a]
+  if(a==='D'&&bag.includes('Environmental scanner')){
+   prose(parts[tail][0]);readPart('Scanner at the lake');parts[tail].slice(4).forEach(prose)
+  }else readPart(tail)
+  if(a==='C'&&i===visits.length-1)shop(v)
+  if(i===visits.length-1)exploration().wallet(r)
+ }
+ return true
+}
+
 function read(a){const r=$('read'),from=a.findIndex(s=>s.id===far);r.replaceChildren();$('again').hidden=!Object.keys(picks).length;
  for(const [i,s] of a.entries()){const h=el('h2','');if(s.group!==a[i-1]?.group){h.className='chap';h.append(el('small','',s.group||'No chapter'))}h.append(s.title);h.dataset.r=s.id;h.style.scrollMarginTop='80px';r.append(h);
+  if(s.id==='scene-57')exploration().wallet(r)
+  if(['scene-62','scene-64','scene-65'].includes(s.id)){
+   if(!chapterSix(r,s)&&i>=from)return
+   continue
+  }
   const L=s.body.split('\n').filter(l=>l.trim());let on=true,last=false,pick,letters=[],n=0,wait=false;
   for(let j=0;j<L.length;j++){
    if(OPT.test(L[j])){const o=[];while(j<L.length&&OPT.test(L[j]))o.push(L[j++].match(OPT));j--;if(!on)continue;
