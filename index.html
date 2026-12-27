@@ -56,9 +56,18 @@ button,#ng{transition:color .2s,background-color .2s,box-shadow .25s,opacity .2s
 #read summary{cursor:pointer;font-weight:600;padding:6px 0}
 #read h3{font:400 27px/1.25 var(--serif);margin:40px 0 18px}
 #read .trail{scroll-margin-top:90px}
+
+details{position:relative;font:15px/1.5 Inter,system-ui,sans-serif;color:var(--mute)}
+summary{cursor:pointer;line-height:44px}
+details div{position:absolute;top:100%;right:0;background:var(--bg);border:1px solid var(--line);padding:12px 16px;box-shadow:0 10px 30px #0002;width:min(285px,90vw);max-height:70vh;overflow:auto}
+details a{display:block;color:var(--ink);padding:11px 0;text-decoration:none}
+details a:hover,summary:hover{color:var(--red)}
+.bar details{margin-left:auto}
+.bar #stat:empty{display:none}
+@media(max-width:480px){.bar{column-gap:12px;font-size:14px}.bar details{font-size:14px}}
 </style></head><body>
 <header class="g"><canvas id="sky" aria-hidden="true"></canvas><h1>The Last Train</h1></header>
-<div class="bar g"><button id="list-btn" aria-expanded="false">Scenes</button><button id="bw" class="on" hidden>Write</button><button id="br" hidden>Read</button><button id="dl" hidden>Download</button><button id="again" hidden>Start over</button><span id="stat" role="status">Opening the story…</span></div>
+<div class="bar g"><button id="list-btn" aria-expanded="false">Scenes</button><button id="bw" class="on" hidden>Write</button><button id="br" hidden>Read</button><button id="dl" hidden>Download</button><button id="again" hidden>Start over</button><details><summary>Voss’s story</summary><div><small>The Man Who Wanted Tomorrow<br>Side story · Contains spoilers</small><a href="voss/part-1/">Part I — The Scientist</a><a href="voss/part-2/">Part II — The Passenger</a></div></details><span id="stat" role="status">Opening the story…</span></div>
 <main class="g"><nav id="nav" aria-label="Scenes"></nav>
 <section><div id="note" hidden></div>
 <div id="edit" hidden><input id="nt" aria-label="Scene title" placeholder="Scene title"><label id="gl">Chapter <input id="ng" list="gs"><datalist id="gs"></datalist></label>
