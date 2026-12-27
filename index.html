@@ -65,6 +65,8 @@ button,#ng{transition:color .2s,background-color .2s,box-shadow .25s,opacity .2s
 const $=i=>document.getElementById(i),S={},dirty=new Set(),busy=new Set(),tm={};
 let db,dls,cur=location.hash.slice(1),hold=0,mode='write',ready=false,ro=true,far='';
 const ls={get:k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}},del:k=>{try{localStorage.removeItem(k)}catch{}}};
+// A first-time reader always starts at the first scene, even from a link to a later one.
+if(!window.claude&&cur&&!ls.get('last')&&!ls.get('picks')){cur='';history.replaceState(null,'',location.pathname+location.search)}
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const live=()=>Object.values(S).filter(s=>!s.trash&&!(ro&&s.group==='Notes')).sort((a,b)=>a.order-b.order);
 const groups=()=>{const m=new Map;for(const s of live())(m.get(s.group)||m.set(s.group,[]).get(s.group)).push(s);return m};
