@@ -9,7 +9,13 @@ const MUSIC={
   'Chapter 2 — Platform 7':[{file:'chapter-2.mp3'},{from:'scene-23',file:'',fade:5}],
   // 11:59 PM: softer, with the hum of the train beside it (see humming). Silence when Harry wakes, then the tune returns, fainter, until the story is back on the train.
   'Chapter 3 — The Disappearance':[{file:'chapter-3.mp3',level:.65},{from:'scene-32',file:'',fade:2},{from:'scene-33',file:'chapter-3.mp3',level:.4,fade:5},{from:'scene-34',file:'',fade:5}],
-  'Chapter 4 — No Way Back':[{file:'chapter-4.mp3'}]
+  'Chapter 4 — No Way Back':[{file:'chapter-4.mp3'}],
+  'Chapter 5 — Beyond Earth':[{file:'chapter-5.mp3'}],
+  // The stranger's own quiet tune, from the black card until Noxara.
+  'Chapter 6 — A World Within':[{file:'chapter-6.mp3'},{from:'scene-66',file:'chapter-6-stranger.mp3',level:.6,fade:4}],
+  // A low heartbeat from the lit glass room until Kael arrives.
+  // The old summer tune comes back while Harry looks at the photograph (see wanted).
+  'Chapter 7 — Noxara':[{file:'chapter-7.mp3'},{from:'scene-86',file:'chapter-7-beneath.mp3',fade:3},{from:'scene-90',file:'chapter-7.mp3',fade:5}]
 }
 const FADE=2.5,LEVEL=.65
 const store={get:()=>{try{return localStorage.getItem('music')==='on'}catch{return false}},set:v=>{try{localStorage.setItem('music',v?'on':'off')}catch{}}}
@@ -80,6 +86,7 @@ const wanted=()=>{const b=window.storyBeats?.['scene-21']
   if(chapter()===STAGE&&!past('scene-23'))return {file:'chapter-2.mp3',...b?.lights?{fade:2,level:.48}:b?.frozen?{fade:2,level:.4,under:true}:{fade:FADE,level:LEVEL}} // Faint and underwater while time stands still; clear again under the train.
   if(chapter()===PAST&&!past('scene-32'))return {file:'chapter-3.mp3',fade:2,level:humming()?.48:LEVEL}
   if(window.storyBeats?.['scene-45']?.smash&&chapter().startsWith('Chapter 4'))return {file:'',fade:.8} // “Cut to black.”
+  if(window.storyBeats?.['scene-97']?.line>=1&&past('scene-97')&&!past('scene-98'))return {file:'chapter-3.mp3',fade:4,level:.5}
   let p;for(const x of MUSIC[chapter()]||[]){const h=x.from&&read.querySelector('[data-r="'+x.from+'"]');if(!x.from||h&&h.getBoundingClientRect().top<innerHeight*.6)p=x}return p}
 // On only counts once the browser lets sound through; until then the button offers to start it.
 const awake=()=>want&&ctx?.state==='running'

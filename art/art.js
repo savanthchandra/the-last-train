@@ -95,7 +95,46 @@ vec3 light(vec3 c,vec2 q){
  c+=vec3(.75,1.,.88)*(.07*tube(q,${px(780,107)},.3)+.05*tube(q,${px(778,219)},.2))*(1.+.12*sin(t*9.)*sin(t*2.3));
  c*=1.-.35*far*tube(q,${px(775,350)},.17);
  c*=1.-dip*.42;
- float red=smoothstep(.2,.45,c.r-c.g)*step(.8,q.x);return c*(1.+red*.25*sin(t*1.5));}`.replace('FAN',FAN)}
+ float red=smoothstep(.2,.45,c.r-c.g)*step(.8,q.x);return c*(1.+red*.25*sin(t*1.5));}`.replace('FAN',FAN)},
+  'Chapter 5 — Beyond Earth':{img:'chapter-5.webp',depth:'chapter-5-depth.png',w:1536,h:1024,focus:[.5,.5],rest:.16,
+    alt:'A luxurious railway carriage, far too wide. Harry, Maya and Ryan stand under a golden chandelier among burgundy chairs and small lamps. A thin blue glow rises along the bottom of the dark windows.',
+    // The chandelier sways, the lamps breathe and the blue glow outside slowly grows and fades.
+    fx:`vec2 move(vec2 q){vec2 h=box(q,${px(672,46)},${px(874,300)},.012);q.x+=h.x*h.y*(q.y-.05)*.035*sin(t*1.15);q.y+=.0006*sin(t*2.1);return q;}
+float lamp(vec2 q,vec2 at,float r,float n){return smoothstep(r,0.,length((q-at)*asp))*(1.+.12*sin(t*(1.3+n*.4)+n*7.)+.05*sin(t*7.+n*3.));}
+vec3 light(vec3 c,vec2 q){
+ float g=lamp(q,${px(141,570)},.13,1.)+lamp(q,${px(1482,580)},.14,2.)+.7*lamp(q,${px(342,488)},.08,3.)+.7*lamp(q,${px(1193,487)},.08,4.)+1.5*lamp(q,${px(772,215)},.3,5.);
+ c+=vec3(1.,.62,.26)*g*.075;c*=1.+.05*sin(t*1.15+q.x*5.)*smoothstep(.1,.4,c.r-c.b);
+ float blue=smoothstep(.02,.16,c.b-c.r);c+=vec3(.05,.3,.6)*blue*(.35+.35*sin(t*.6+q.x*3.));
+ return c+vec3(1.,.08,.06)*.5*(.5+.5*sin(t*1.5))*smoothstep(.012,0.,length((q-${px(771,349)})*asp));}`},
+  'Chapter 6 — A World Within':{img:'chapter-6.webp',depth:'chapter-6-depth.png',w:1536,h:1024,focus:[.5,.5],rest:.2,
+    alt:'A whole city inside the train: floating islands with houses and trees, bridges, a waterfall and hundreds of dining tables. Harry, Maya and Ryan stand in the doorway with their backs to us. A glowing blue jellyfish floats beside them.',
+    // The waterfall runs, washing sways, windows twinkle and Zubi bobs in the air.
+    fx:`vec2 move(vec2 q){vec2 w=box(q,${px(405,112)},${px(512,192)},.008);q.x+=w.x*w.y*(q.y-.115)*.09*sin(t*1.6+q.x*40.);
+ vec2 z=box(q,${px(862,512)},${px(944,618)},.022);q-=z.x*z.y*vec2(.0035*sin(t*.8),.0085*sin(t*1.25));q.x+=z.x*z.y*.0025*sin(q.y*110.-t*3.)*smoothstep(.54,.6,q.y);
+ vec2 f=box(q,${px(1130,165)},${px(1350,570)},.02);vec3 l=texture2D(img,q).rgb;q.x+=f.x*f.y*smoothstep(.1,.3,l.b-l.r)*.0012*sin(q.y*160.-t*9.);return q;}
+float n2(vec2 p){vec2 i=floor(p),f=fract(p);f*=f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);}
+vec3 light(vec3 c,vec2 q){
+ vec2 f=box(q,${px(1130,165)},${px(1350,570)},.02);float wet=f.x*f.y*smoothstep(.12,.34,c.b-c.r);
+ float run=n2(vec2(q.x*230.,q.y*26.-t*3.4))*.6+n2(vec2(q.x*420.,q.y*50.-t*5.2))*.4;c+=vec3(.55,.8,.8)*wet*(run-.42)*.8;
+ float mist=n2(q*vec2(14.,20.)+vec2(t*.12,t*.3))*smoothstep(.13,0.,length((q-${px(1205,560)})*asp*vec2(.8,1.)));c+=vec3(.5,.75,.75)*mist*.28;
+ float gold=smoothstep(.12,.4,c.r-c.b)*smoothstep(.45,.8,c.r)*(1.-smoothstep(.66,.74,q.y));vec2 cell=floor(q*vec2(150.,100.));
+ c*=1.+gold*.28*sin(t*(.6+1.6*hash(cell))+hash(cell+3.)*30.);
+ vec2 d=(q-${px(900,560)}+vec2(0.,.0085*sin(t*1.25)))*asp;c+=vec3(.2,.6,1.)*.2*(.7+.3*sin(t*2.))*smoothstep(.1,0.,length(d));
+ vec2 lp=(q-${px(1480,665)})*asp;c+=vec3(1.,.62,.26)*.07*(1.+.15*sin(t*1.7))*smoothstep(.16,0.,length(lp));
+ return c;}`},
+  'Chapter 7 — Noxara':{img:'chapter-7.webp',depth:'chapter-7-depth.png',w:1536,h:1024,focus:[.5,.52],rest:.24,
+    alt:'A black planet fills an enormous window. Glowing cities and long lit routes spread across it like cracks in dark glass. Harry, Maya and Ryan stand looking out with their backs to us.',
+    // City lights twinkle, traffic runs along the routes, small ships cross and the rim of the planet breathes.
+    fx:`vec2 move(vec2 q){return q;}
+vec3 light(vec3 c,vec2 q){
+ vec2 w=box(q,${px(93,120)},${px(1447,800)},.004);float in_=w.x*w.y,warm=in_*smoothstep(.05,.3,c.r-c.b*.6);
+ vec2 cell=floor(q*vec2(260.,175.));float h=hash(cell);
+ c*=1.+warm*(.55*sin(t*(.5+1.8*h)+h*40.)+1.5*pow(.5+.5*sin(q.x*34.+q.y*9.-t*1.1),8.));
+ for(int i=0;i<5;i++){float n=float(i),ph=fract(t*(.012+.004*n)+n*.23);vec2 a=vec2(mix(.1,.9,mod(n,2.)<.5?ph:1.-ph),.2+.085*n+.03*sin(ph*5.+n));
+  c+=vec3(.8,.9,1.)*in_*.7*sin(3.14*ph)*smoothstep(.0028,.0,length((q-a)*asp));}
+ float rim=in_*smoothstep(.02,.2,c.b-c.r)*smoothstep(.7,.85,q.x);c+=vec3(.1,.2,.32)*rim*(.4+.4*sin(t*.5));
+ c*=1.+.16*sin(t*.8+q.x*9.)*smoothstep(.84,.9,q.y);
+ return c+vec3(1.,.08,.06)*.6*(.5+.5*sin(t*1.5))*smoothstep(.014,0.,length((q-${px(1474,435)})*asp));}`}
 }
 // Pictures inside a scene, placed just before the line that matches `line`.
 // freeze, lights and smash are the lines where each change happens, counting from 0 (lights: the last line if left out). They drive fall 1→0, k 0→1 and broke 0→1.
@@ -213,7 +252,97 @@ FANvec3 light(vec3 c,vec2 q){
  vec2 d=(q-${px(916,672)})*asp;float l=length(d*vec2(.8,1.)),pulse=.8+.2*sin(t*2.2),lit=.35+.65*k;
  vec3 glow=vec3(.5,.75,1.)*pulse*lit*(.3*smoothstep(.09,0.,l)+.13*smoothstep(.24,0.,l));
  vec3 o=c*mix(1.,.72,k*smoothstep(.12,.4,l))+glow;
- return o*(1.-smoothstep(0.,.35,broke))+(c*smoothstep(.05,.02,l)+glow)*smoothstep(0.,.35,broke)*(1.-smoothstep(.6,1.,broke));}`.replace('FAN',FAN)}
+ return o*(1.-smoothstep(0.,.35,broke))+(c*smoothstep(.05,.02,l)+glow)*smoothstep(0.,.35,broke)*(1.-smoothstep(.6,1.,broke));}`.replace('FAN',FAN)},
+  {scene:'scene-47',line:/getting smaller/i,from:/darkness outside is slowly/i,act:.45,freeze:0,smash:99,lights:4, // lights: from here the train is moving away.
+    join:/^(hundreds of them|thousands|blue\.|white\.|an entire coastline|my breath|we stand there|more oceans|more continents|the footsteps|everything\.|i never imagined)/i, // Short lines that share the screen with the one before.
+    img:'chapter-5-earth.webp',later:'chapter-5-layers.webp',depth:'chapter-5-earth-depth.png',w:1536,h:1024,focus:[.5,.5],rest:.25, // later: a large Earth on the left, the friends' outlines on the right.
+    alt:'Harry, Maya and Ryan stand at an enormous window in the dark carriage. Outside, the whole Earth hangs among the stars, with India in the middle. Maya’s palm is on the glass.',
+    // Stars come out (line 1) and the Earth rises huge (4). From then on the train only moves away: clouds pass (7), the land shows (8), the planet fits the window (14) and keeps shrinking.
+    // Close up the sea is drawn; the painted Earth takes over behind the bank of clouds. Stars stream slowly inwards, so the train moves even when the reader stops.
+    fx:`vec2 move(vec2 q){return q;}
+float n2(vec2 p){vec2 i=floor(p),f=fract(p);f*=f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);}
+float fbm(vec2 p){float s=0.,m=.5;for(int i=0;i<8;i++){s+=m*n2(p);p=mat2(1.6,1.2,-1.2,1.6)*p+3.7;m*=.53;}return s;}
+vec3 world(vec2 p,float l){
+ vec2 g=p*(asin(l)/max(l,.001)); // Bends the sea away towards the edge.
+ float f=fbm(g*9.+1.);vec3 o=mix(vec3(.012,.07,.24),vec3(.03,.2,.44),f);
+ vec2 w=g*vec2(4.5,6.)+vec2(t*.004,0.);w+=.9*vec2(n2(w*.9),n2(w*.9+5.));
+ float c=fbm(w),cloud=smoothstep(.55,.7,c),shade=smoothstep(.53,.78,fbm(w+vec2(.05,.07)));
+ o=mix(o*(1.-.45*shade),vec3(.93,.96,1.)*(.5+.62*smoothstep(.5,.95,c)),cloud*.95);
+ return o*(.5+.62*max(0.,dot(vec3(p,sqrt(max(0.,1.-l*l))),vec3(-.25,-.72,.65))));}
+vec3 globe(vec2 p){return texture2D(later,clamp(.5+p*.491,.002,.998)*vec2(.69650,1.)).rgb;}
+float star(vec2 Q,float n,float on){vec2 c=floor(Q/n),f=fract(Q/n);float h=hash(c),h2=hash(c+9.);vec2 o=.2+.6*vec2(hash(c+3.),hash(c+5.));
+ return step(.72,h)*step(h2,on)*smoothstep(1.7,.2,length(f-o)*n)*(.35+.65*h2)*(.8+.2*sin(t*(1.+2.*h2)+h*40.));}
+vec3 light(vec3 c,vec2 q){
+ vec2 Q=q*vec2(1536.,1024.);
+ float x=clamp(at-4.,0.,18.),here=smoothstep(3.4,5.6,at),fit=smoothstep(4.,14.,at);
+ float z=exp(2.-.2625*x+.00625*x*x-.3*(1.-exp(-spin*.022))),R=216.*z;
+ float top=max(320.-R,mix(340.,104.,fit))+420.*(1.-smoothstep(3.2,5.2,at));
+ vec2 p=(Q-vec2(768.,top+R))/R;float l=length(p);
+ float d=.35/R;vec3 e=.25*(globe(p+vec2(d,d))+globe(p+vec2(-d,d))+globe(p+vec2(d,-d))+globe(p-d));
+ if(l<1.02&&at<9.5){float m=min(l,1.);vec2 g=p*(asin(m)/max(m,.001));
+  float side=p.y+.22*p.x*p.x+.1*(fbm(p*5.)-.5)-mix(-1.25,.1,smoothstep(6.1,8.4,at)); // The cloud bank rolls towards us; the land is behind it.
+  float bank=fbm(g*vec2(5.,8.)+3.);
+  e*=1.+.4*(fbm(p*48.)-.5)*smoothstep(1.4,3.,z);
+  e=mix(e,world(p,m),smoothstep(-.03,.03,side));
+  e=mix(e,vec3(.9,.95,1.)*(.45+.75*bank),smoothstep(.3,.62,bank+.42*exp(-side*side/.012)-.2)*exp(-side*side/.02));}
+ e+=vec3(.1,.4,1.)*(.5*smoothstep(.95,1.,l)+.14*smoothstep(.7,1.,l));
+ float on=smoothstep(.3,3.,at);vec3 s=vec3(.004,.007,.016)+vec3(.0,.004,.014)*on;
+ for(int i=0;i<3;i++){float ph=t*.011+float(i)/3.,n=floor(ph);ph-=n;vec2 G=(Q-vec2(768.,320.))*exp(ph*1.1)+vec2(3000.+n*77.,3000.+float(i)*531.);
+  s+=vec3(.85,.92,1.)*1.7*sin(3.1416*ph)*(star(G,30.,on)+.6*star(G+13.,17.,on*.7));}
+ float off=max(0.,l-1.)*R;s+=here*vec3(.12,.45,1.)*(.85*exp(-off/13.)+.2*exp(-off/70.));s=mix(s,e,smoothstep(1.+1./R,1.-1.5/R,l));
+ vec2 w=abs(Q-vec2(770.,372.))-vec2(696.,275.)+85.;float win=smoothstep(1.5,-1.5,length(max(w,0.))+min(max(w.x,w.y),0.)-85.);
+ vec2 m=(Q-vec2(620.,490.))/vec2(290.,180.);float who=all(greaterThan(m,vec2(.004)))&&all(lessThan(m,vec2(.996)))?texture2D(later,m*vec2(.30350,.27064)+vec2(.69650,0.)).r:0.;
+ float blue=max(0.,c.b-c.r);c-=blue*vec3(0.,.55,.92)*(1.-here);c+=blue*vec3(.05,.3,.6)*here*(.3*smoothstep(.8,4.,z)+.1*sin(t*.7));
+ c+=vec3(1.,.62,.26)*.06*(1.+.15*sin(t*1.7))*smoothstep(.17,0.,length((q-${px(1482,665)})*asp));
+ return mix(c,s,win*(1.-smoothstep(.3,.7,who)));}`},
+  {scene:'scene-66',line:/^he.s gone\.$/i,from:/^he slips something cold/i,split:72,out:1,act:.5,freeze:0,smash:99,path:[[0,.49],[7,.685],[13,.685],[16,.62]],
+    img:'chapter-6-card.webp',later:'chapter-6-card-empty.webp',depth:'chapter-6-card-depth.png',w:1536,h:1024,focus:[.5,.5],rest:.35, // later: the patch of street behind the man, without him.
+    alt:'Harry’s open palm holds a black metal card with a silver circle and line cut into it. Beyond it, on a glass street in the city, a man in a dark coat stands still while the crowd moves around him.',
+    // The card first (0 to 6). The man is there once the crowd clears (7), hidden when a group crosses (13) and gone when it has passed (14).
+    fx:`vec2 move(vec2 q){float far=1.-smoothstep(.35,.5,texture2D(dep,q).r);q.x+=far*.0011*sin(q.y*9.+t*.9)*smoothstep(.25,.4,q.y);return q;}
+float soft(float a,float b,float e,float v){return smoothstep(a-e,a+e,v)*(1.-smoothstep(b-e,b+e,v));}
+// People already in the street, copied larger so they cross close to Harry. a: the woman, otherwise the man.
+vec4 person(vec2 q,float x,bool a,float flip,float s){
+ vec2 h=a?vec2(431.,243.):vec2(346.,211.),p=(q-vec2(x,.17))*vec2(1536.,1024.)/s*vec2(flip,1.),z=h+p;
+ float m=1.-smoothstep(.75,1.15,length(p/vec2(25.,30.)));
+ m=max(m,a?soft(409.,478.,7.,z.x-.06*(z.y-300.))*soft(263.,420.,7.,z.y):soft(311.,397.,8.,z.x)*soft(238.,364.,8.,z.y)*smoothstep(30.,8.,abs(z.x-354.)-(z.y-238.)*1.2));
+ if(!a)m=max(m,soft(326.,386.,8.,z.x)*soft(355.,520.,9.,z.y));
+ if(m<=0.)return vec4(0.);vec3 c=vec3(0.);for(int i=-1;i<2;i++)c+=texture2D(img,(z+vec2(float(i)*5.,0.))/vec2(1536.,1024.)).rgb/3.;
+ return vec4(c*.62,m);}
+vec3 light(vec3 c,vec2 q){
+ float hand=texture2D(dep,q).g,man=smoothstep(6.45,6.75,at)*(1.-smoothstep(13.25,13.6,at));
+ vec2 m=(q*vec2(1536.,1024.)-vec2(960.,130.))/vec2(190.,310.),b=box(m,vec2(0.),vec2(1.),.03);
+ if(b.x*b.y>0.)c=mix(c,texture2D(later,m).rgb,b.x*b.y*(1.-man));
+ float gold=(1.-hand)*smoothstep(.2,.5,c.r-c.b);vec2 cell=floor(q*vec2(70.,46.));c*=1.+gold*.22*sin(t*(.6+1.5*hash(cell))+hash(cell+3.)*30.);
+ vec2 f=box(q,${px(1340,105)},${px(1490,330)},.02);c+=vec3(.3,.5,.5)*f.x*f.y*smoothstep(.1,.3,c.b-c.r)*.35*sin(q.y*150.-t*9.+q.x*60.);
+ float card=smoothstep(.8,1.8,at)*(1.-smoothstep(5.8,6.8,at)),who=smoothstep(6.8,8.,at)*(1.-smoothstep(12.6,13.4,at)),d=length((q-${px(1052,300)})*asp);
+ c*=1.-(1.-hand)*card*.5;c*=1.-who*.62*max(hand,smoothstep(.14,.5,d));
+ vec2 k2=box(q,${px(545,470)},${px(1030,725)},.02);float metal=hand*k2.x*k2.y,sym=metal*smoothstep(.5,.8,c.g)*smoothstep(.2,.1,abs(q.x-.506));
+ float run=mod(t*.22,1.6)-.3,g=(q.x-.35)/.33+(q.y-.58)*.6-run;c+=metal*(1.-smoothstep(.2,.4,c.r-c.b))*vec3(.75,.8,.85)*.3*exp(-g*g/.006);c+=vec3(.7,.85,1.)*sym*(.3+.3*sin(t*1.8))*(1.-who);
+ float a=max(smoothstep(5.8,6.2,at)*(1.-smoothstep(7.,7.5,at)),smoothstep(12.1,12.6,at)*(1.-smoothstep(13.8,14.3,at)));
+ if(a>0.){float g=(at<10.?at-6.6:at-13.)*.5+.006*sin(t*1.1);vec4 o=person(q,.79+g,false,-1.,2.);o.rgb=o.rgb*vec3(1.1,.9,.75);
+  c=mix(c,o.rgb,o.a*a*(1.-hand));o=person(q,.60+g,true,1.,2.1);c=mix(c,o.rgb,o.a*a*(1.-hand));o=person(q,.695+g,false,1.,2.25);c=mix(c,o.rgb,o.a*a*(1.-hand));}
+ return c;}`},
+  {scene:'scene-97',line:/^i turn it over/i,from:/^i pull one of them/i,split:80,out:1,act:.42,freeze:0,smash:99,path:[[0,.5],[4,.7],[5,.5],[6,.42],[10,.44],[15,.585],[20,.5],[27,.44],[29,.5]],
+    img:'chapter-7-photograph.webp',depth:'chapter-7-photograph-depth.png',w:1536,h:1024,focus:[.5,.5],rest:.45,
+    alt:'Two hands hold an old photograph in a dark office: Harry and Hermione as children, laughing in a sunlit railway station. Hermione holds two fingers up behind Harry’s head.',
+    // The view moves to whatever Harry is looking at. On the last line the shadow takes Hermione.
+    fx:`#define ON(a) smoothstep(a-.5,a+.35,at)
+vec2 move(vec2 q){vec3 v=vec3(.5,.47,1.);
+ v=mix(v,vec3(.71,.32,1.45),ON(3.));v=mix(v,vec3(.72,.5,1.6),ON(4.));v=mix(v,vec3(.5,.47,1.12),ON(5.));v=mix(v,vec3(.42,.45,1.4),ON(6.));v=mix(v,vec3(.41,.6,1.55),ON(7.));v=mix(v,vec3(.42,.47,1.25),ON(8.));
+ v=mix(v,vec3(.45,.33,1.5),ON(10.));v=mix(v,vec3(.5,.47,1.08),ON(11.));v=mix(v,vec3(.585,.45,1.3),ON(15.));v=mix(v,vec3(.587,.46,1.6),ON(18.));v=mix(v,vec3(.5,.47,1.08),ON(20.));v=mix(v,vec3(.45,.33,1.35),ON(27.));v=mix(v,vec3(.5,.47,1.),ON(29.));
+ q=v.xy+(q-v.xy)/v.z;float tears=ON(19.)*(1.-ON(21.));return q+tears*.0022*vec2(sin(q.y*21.+t*1.7),sin(q.x*17.+t*1.3));}
+float dust(vec2 p,float n){p=p*n+vec2(t*.05,-t*.04);vec2 c=floor(p),f=fract(p)-.5;float h=hash(c);vec2 o=.3*vec2(sin(t*.3+h*40.),cos(t*.23+h*70.));return step(.6,h)*smoothstep(.03+.03*h,0.,length(f-o))*(.5+.5*sin(t*.7+h*90.));}
+float glow(vec2 q,vec2 a,float r,float n){return smoothstep(r,0.,length((q-a)*asp))*(1.+.18*sin(t*(1.4+n*.3)+n*7.));}
+vec3 light(vec3 c,vec2 q){
+ vec2 b=box(q,${px(303,186)},${px(1214,780)},.012);float in_=b.x*b.y,up=smoothstep(1.1,2.3,at),lost=smoothstep(29.1,30.,at);
+ c+=in_*vec3(1.,.66,.3)*(.13*glow(q,${px(745,262)},.13,1.)+.1*glow(q,${px(975,345)},.1,2.)+.08*glow(q,${px(1115,378)},.08,3.)+.1*(.6+.4*sin(t*.5))*glow(q,${px(462,350)},.24,4.));
+ c+=in_*vec3(1.,.8,.5)*.4*(dust(q*asp,17.)+.7*dust(q*asp+3.,29.));
+ vec2 r=(q-${px(1290,60)})*asp;c+=(1.-in_)*vec3(.12,.2,.3)*.25*(.5+.5*sin(t*.9))*smoothstep(.45,0.,length(r));c+=vec3(1.,.08,.06)*.5*(.5+.5*sin(t*1.5))*smoothstep(.02,0.,length((q-${px(1402,100)})*asp));
+ c*=mix(.45,1.,max(up*in_,1.-up*.55));c*=mix(1.,.07,in_*(1.-up)); // Face down until he picks it up.
+ float girl=smoothstep(.36,.12,length((q-${px(925,590)})*asp*vec2(1.15,.8)));
+ float grey=dot(c,vec3(.3,.59,.11));c=mix(c,vec3(.7,.85,1.1)*grey*.75,lost*in_);
+ return c*(1.-lost*in_*girl*.93);}`}
 ]
 // The page fades to these behind the text: [dark theme, light theme]. A scene can override its chapter.
 const MOOD={
@@ -339,8 +468,13 @@ function place(){for(const h of read.querySelectorAll('h2.chap')){const g=h.quer
 const ACT=.8 // How many screens of scrolling each line gets, unless the moment sets its own act.
 function stage(m,last){
   const lines=[last];while(!m.from.test(lines[0].textContent)){const p=lines[0].previousElementSibling;if(!p||p.tagName==='H2')break;lines.unshift(p)}
+  // split: a long paragraph becomes several beats of whole sentences, up to about this many letters each.
+  if(m.split)for(const p of [...lines]){if(p.querySelector('b')||p.textContent.length<=m.split)continue
+    const out=[];for(const x of p.textContent.split(/(?<=[.?!]) +/))if(out.length&&(out.at(-1)+' '+x).length<=m.split)out.push(out.pop()+' '+x);else out.push(x)
+    lines.splice(lines.indexOf(p),1,...out.map(x=>{const q=p.cloneNode(false);q.textContent=x;return q}));if(p!==last)p.remove()}
+  if(m.join)for(let i=1;i<lines.length;)if(m.join.test(lines[i].textContent)){const [l]=lines.splice(i,1);lines[i-1].append(document.createElement('br'),...l.childNodes);l.remove()}else i++
   const box=document.createElement('div'),text=document.createElement('div');box.className='stage';text.className='beats'
-  const each=m.act||ACT;box.style.height=(m.out?(lines.length-1)*each+2.4:(lines.length+1.6)*each+1)*100+'svh';if(m.out)box.style.marginBottom='-80svh';lines[0].before(box);text.append(...lines)
+  const each=m.act||ACT;box.style.height=(m.out?(lines.length-1)*each+2.4:(lines.length+1.6)*each+1)*100+'svh';if(m.out)box.style.marginBottom='-80svh';last.before(box);last.remove();text.append(...lines)
   m.el.querySelector('.beats')?.remove();m.el.append(text);box.append(m.el);m.box=box;m.lines=lines;m.now=-2;m.el.beat={};setTimeout(act)} // Once the page has finished drawing and scrolling to its place.
 let pinned=false
 window.storyBeats={} // Where the reader is in each staged scene, for the music.
