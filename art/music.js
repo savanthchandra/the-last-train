@@ -17,7 +17,7 @@ css.textContent='@media(max-width:480px){.bar{column-gap:8px}.bar #music{padding
 document.head.append(css)
 const b=document.createElement('button');b.id='music';b.type='button'
 const bars=document.createElement('i');bars.setAttribute('aria-hidden','true');bars.append(...[1,2,3].map(()=>document.createElement('s')))
-const word=document.createElement('span');word.textContent='Music';b.append(bars,word);document.querySelector('.bar details').before(b)
+const word=document.createElement('span');b.append(bars,word);document.querySelector('.bar details').before(b)
 
 const chapter=()=>{let g='';for(const h of read.querySelectorAll('h2.chap')){const p=h.previousElementSibling;if(g&&(p?.matches('.open')?p:h).getBoundingClientRect().top>innerHeight*.6)break;g=h.querySelector('small')?.textContent||g}return g}
 // Tracks play from memory: Cloudflare Pages does not serve partial files, which Safari needs to stream audio.
@@ -65,7 +65,9 @@ async function start(t,s){
 const wanted=()=>{const b=window.storyBeat
   if(TRY&&chapter()===STAGE&&!past('scene-23'))return b?.frozen&&!b.lights?{file:'',fade:2}:{file:'chapter-2.mp3',fade:b?.lights?3:FADE,level:b?.lights?.6:LEVEL} // Silence while time stands still; the music returns under the train.
   let p;for(const x of MUSIC[chapter()]||[]){const h=x.from&&read.querySelector('[data-r="'+x.from+'"]');if(!x.from||h&&h.getBoundingClientRect().top<innerHeight*.6)p=x}return p}
-function paint(){b.setAttribute('aria-pressed',want);b.classList.toggle('loading',!!(want&&now&&!tracks[now].src));b.classList.toggle('playing',!!(want&&now&&ctx?.state==='running'&&tracks[now].src))}
+// On only counts once the browser lets sound through; until then the button offers to start it.
+const awake=()=>want&&ctx?.state==='running'
+function paint(){b.setAttribute('aria-pressed',awake());word.textContent=awake()?'Music on':'Play music';b.classList.toggle('loading',!!(want&&now&&!tracks[now].src));b.classList.toggle('playing',!!(want&&now&&ctx?.state==='running'&&tracks[now].src))}
 function sync(s){
   layers()
   if(!ctx)return paint()
@@ -80,8 +82,8 @@ function sync(s){
   paint()
 }
 // Browsers only allow sound after the reader taps or presses a key.
-function wake(){ctx??=new (window.AudioContext||window.webkitAudioContext)();ctx.resume().then(()=>sync(),()=>{})}
-b.onclick=()=>{want=!want;store.set(want);if(want)wake();else sync(.6)}
+function wake(){ctx??=new (window.AudioContext||window.webkitAudioContext)();ctx.onstatechange??=paint;ctx.resume().then(()=>sync(),()=>{})}
+b.onclick=()=>{want=!awake();store.set(want);if(want)wake();else sync(.6)}
 const first=e=>{if(b.contains(e.target))return;if(want)wake();removeEventListener('pointerup',first);removeEventListener('keydown',first)}
 addEventListener('pointerup',first);addEventListener('keydown',first)
 let tick=0;addEventListener('scroll',()=>{tick||=setTimeout(()=>{tick=0;if(ctx)sync()},250)},{passive:true})
