@@ -342,4 +342,12 @@ footer{padding:36px 0 80px;flex-wrap:wrap}
 <p>Then he typed a single question.</p>
 <blockquote>How does one enter the overlapping region?</blockquote>
 </section><footer><a href="../part-2/">Part II — The Passenger →</a><a href="../../">Return to Harry’s story</a></footer></article>
-<script>const menu=document.querySelector('details');document.addEventListener('click',e=>{if(!e.target.closest('summary'))menu.open=false});document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.open=false})</script></body></html>
+<script>
+if(new URLSearchParams(location.search).get('from')==='chapter-6'){
+ const back=document.querySelector('footer a:last-child')
+ back.href='../../#scene-72'
+ back.textContent='← Return to Harry’s story · Chapter 6'
+ document.querySelector('nav > a').href=back.href
+ document.querySelector('footer').replaceChildren(back)
+}
+const menu=document.querySelector('details');document.addEventListener('click',e=>{if(!e.target.closest('summary'))menu.open=false});document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.open=false})</script></body></html>
