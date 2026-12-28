@@ -1,31 +1,46 @@
 // Chapter music. Off until the reader turns it on; fades as they move between chapters.
-// To add a chapter, put its track in art/ and add an entry to MUSIC.
+// To add a chapter, put its track in art/ as an MP3 (so its first part can play alone) and add an entry to MUSIC.
 {
 const base=new URL('.',document.currentScript.src)
-const MUSIC={'Chapter 1 — An Ordinary Summer':'chapter-1.m4a'}
+const MUSIC={'Chapter 1 — An Ordinary Summer':'chapter-1.mp3'}
 const FADE=2.5,LEVEL=.8
 const store={get:()=>{try{return localStorage.getItem('music')==='on'}catch{return false}},set:v=>{try{localStorage.setItem('music',v?'on':'off')}catch{}}}
 const read=document.getElementById('read'),tracks={}
 let want=store.get(),ctx,now=''
 const css=document.createElement('style')
-css.textContent='@media(max-width:480px){.bar{column-gap:8px}.bar #music{padding-inline:7px}.bar #music i{margin:0}#music span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}#music{white-space:nowrap}#music[aria-pressed=true]{color:var(--ink)}#music i{display:inline-flex;gap:2px;align-items:flex-end;height:11px;margin-right:8px}#music i s{width:2px;height:3px;background:currentColor;transition:height .3s}#music.playing i s{background:var(--red);animation:beat 1.6s ease-in-out infinite alternate}#music.playing i s:nth-child(2){animation-duration:1.1s}#music.playing i s:nth-child(3){animation-duration:2.1s}@keyframes beat{from{height:3px}to{height:11px}}@media(prefers-reduced-motion:reduce){#music.playing i s{animation:none;height:8px}}'
+css.textContent='@media(max-width:480px){.bar{column-gap:8px}.bar #music{padding-inline:7px}.bar #music i{margin:0}#music span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}#music{white-space:nowrap}#music[aria-pressed=true]{color:var(--ink)}#music i{display:inline-flex;gap:2px;align-items:flex-end;height:11px;margin-right:8px}#music i s{width:2px;height:3px;background:currentColor;transition:height .3s}#music.playing i s{background:var(--red);animation:beat 1.6s ease-in-out infinite alternate}#music.playing i s:nth-child(2){animation-duration:1.1s}#music.playing i s:nth-child(3){animation-duration:2.1s}@keyframes beat{from{height:3px}to{height:11px}}#music.loading i{animation:wait .8s ease-in-out infinite alternate}@keyframes wait{to{opacity:.25}}@media(prefers-reduced-motion:reduce){#music.playing i s{animation:none;height:8px}}'
 document.head.append(css)
 const b=document.createElement('button');b.id='music';b.type='button'
 const bars=document.createElement('i');bars.setAttribute('aria-hidden','true');bars.append(...[1,2,3].map(()=>document.createElement('s')))
 const word=document.createElement('span');word.textContent='Music';b.append(bars,word);document.querySelector('.bar details').before(b)
 
 const chapter=()=>{let g='';for(const h of read.querySelectorAll('h2.chap')){if(g&&h.getBoundingClientRect().top>innerHeight*.6)break;g=h.querySelector('small')?.textContent||g}return g}
-// The whole track is loaded and played from memory: Cloudflare Pages does not serve partial files, which Safari needs to stream audio.
-function track(file){return tracks[file]??={file,at:0,since:0,src:null,g:null,stop:0,buf:null}}
-const load=t=>t.buf??=fetch(new URL(t.file,base)).then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer()}).then(x=>ctx.decodeAudioData(x)).catch(e=>{t.buf=null;throw e})
+// Tracks play from memory: Cloudflare Pages does not serve partial files, which Safari needs to stream audio.
+// The first part starts at once, then the full track takes over at the same moment.
+const FIRST=240000
+function track(file){return tracks[file]??={file,at:0,since:0,src:null,g:null,stop:0,buf:null,part:null}}
+function load(t){return t.buf??=(async()=>{
+  const r=await fetch(new URL(t.file,base));if(!r.ok)throw Error(r.status)
+  const parts=[],rd=r.body.getReader();let n=0,sent=false
+  const all=()=>{const o=new Uint8Array(n);let k=0;for(const x of parts){o.set(x,k);k+=x.length}return o.buffer}
+  for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);n+=value.length
+    if(!sent&&n>=FIRST&&!t.at){sent=true;ctx.decodeAudioData(all()).then(x=>t.part?.(x),()=>{})}}
+  return ctx.decodeAudioData(all())})().catch(e=>{t.buf=null;throw e})}
 function fade(t,to,s){const p=t.g.gain,n=ctx.currentTime;p.cancelScheduledValues(n);p.setValueAtTime(p.value,n);p.linearRampToValueAtTime(to,n+s)}
-function halt(t){if(!t.src)return;t.at=(t.at+ctx.currentTime-t.since)%t.src.buffer.duration;t.src.stop();t.src.disconnect();t.src=null;if(now!==t.file)t.buf=null} // Frees the memory; the browser cache keeps the file.
+function play(t,buf,full){
+  const n=ctx.currentTime+.03,s=ctx.createBufferSource(),g=ctx.createGain(),old=t.src
+  s.buffer=buf;s.loop=full;s.full=full;s.g=g;s.connect(g).connect(t.g)
+  if(old){t.at+=n-t.since;g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(1,n+.06);old.g.gain.setValueAtTime(1,n);old.g.gain.linearRampToValueAtTime(0,n+.06);old.stop(n+.1)}
+  if(full)t.at%=buf.duration
+  s.start(n,t.at);t.src=s;t.since=n}
+function halt(t){if(!t.src)return;t.at+=ctx.currentTime-t.since;if(t.src.full)t.at%=t.src.buffer.duration;t.src.stop();t.src=null;if(now!==t.file)t.buf=null} // Frees the memory; the browser cache keeps the file.
 async function start(t,s){
-  const buf=await load(t);if(now!==t.file)return
   if(!t.g){t.g=ctx.createGain();t.g.gain.value=0;t.g.connect(ctx.destination)}
-  if(!t.src){t.src=ctx.createBufferSource();t.src.buffer=buf;t.src.loop=true;t.src.connect(t.g);t.src.start(0,t.at);t.since=ctx.currentTime}
-  fade(t,LEVEL,s)}
-function paint(){b.setAttribute('aria-pressed',want);b.classList.toggle('playing',!!(want&&now&&ctx?.state==='running'&&tracks[now].src))}
+  if(t.src)fade(t,LEVEL,s)
+  t.part=x=>{if(now!==t.file||t.src)return;play(t,x,false);fade(t,LEVEL,s);paint()}
+  const buf=await load(t);if(now!==t.file||t.src?.full)return
+  const fresh=!t.src;play(t,buf,true);if(fresh)fade(t,LEVEL,s)}
+function paint(){b.setAttribute('aria-pressed',want);b.classList.toggle('loading',!!(want&&now&&!tracks[now].src));b.classList.toggle('playing',!!(want&&now&&ctx?.state==='running'&&tracks[now].src))}
 function sync(s=FADE){
   if(!ctx)return paint()
   const next=want&&!document.hidden?MUSIC[chapter()]||'':''
