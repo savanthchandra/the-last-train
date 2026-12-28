@@ -1,11 +1,12 @@
 // Chapter music. Off until the reader turns it on; fades as they move between chapters.
-// A track may name the scene where the story calls for silence.
+// A chapter can change sound part-way: from is the scene where the next part begins, file '' is silence, fade is in seconds.
 // To add a chapter, put its track in art/ as an MP3 (so its first part can play alone) and add an entry to MUSIC.
 {
 const base=new URL('.',document.currentScript.src)
 const MUSIC={
-  'Chapter 1 — An Ordinary Summer':{file:'chapter-1.mp3'},
-  'Chapter 2 — Platform 7':{file:'chapter-2.mp3',until:'scene-20'} // 11:59 PM: “Background music gradually fades.”
+  'Chapter 1 — An Ordinary Summer':[{file:'chapter-1.mp3'}],
+  // 11:59 PM: “Background music gradually fades. The humming becomes louder.” It stops once Harry has boarded.
+  'Chapter 2 — Platform 7':[{file:'chapter-2.mp3'},{from:'scene-20',file:'hum.mp3',fade:9},{from:'scene-23',file:'',fade:5}]
 }
 const FADE=2.5,LEVEL=.8
 const store={get:()=>{try{return localStorage.getItem('music')==='on'}catch{return false}},set:v=>{try{localStorage.setItem('music',v?'on':'off')}catch{}}}
@@ -44,14 +45,15 @@ async function start(t,s){
   t.part=x=>{if(now!==t.file||t.src)return;play(t,x,false);fade(t,LEVEL,s);paint()}
   const buf=await load(t);if(now!==t.file||t.src?.full)return
   const fresh=!t.src;play(t,buf,true);if(fresh)fade(t,LEVEL,s)}
-const wanted=()=>{const m=MUSIC[chapter()],end=m?.until&&read.querySelector('[data-r="'+m.until+'"]');return !m||end&&end.getBoundingClientRect().top<innerHeight*.6?'':m.file}
+const wanted=()=>{let p;for(const x of MUSIC[chapter()]||[]){const h=x.from&&read.querySelector('[data-r="'+x.from+'"]');if(!x.from||h&&h.getBoundingClientRect().top<innerHeight*.6)p=x}return p}
 function paint(){b.setAttribute('aria-pressed',want);b.classList.toggle('loading',!!(want&&now&&!tracks[now].src));b.classList.toggle('playing',!!(want&&now&&ctx?.state==='running'&&tracks[now].src))}
-function sync(s=FADE){
+function sync(s){
   if(!ctx)return paint()
-  const next=want&&!document.hidden?wanted():''
+  const part=want&&!document.hidden?wanted():null,next=part?.file||''
+  s??=part?.fade||FADE
   if(next!==now){
-    const old=tracks[now];now=next
-    if(old?.src){fade(old,0,s);clearTimeout(old.stop);old.stop=setTimeout(()=>halt(old),s*1000+80)}
+    const old=tracks[now],out=Math.min(s,5);now=next
+    if(old?.src){fade(old,0,out);clearTimeout(old.stop);old.stop=setTimeout(()=>halt(old),out*1000+80)}
     if(next){const t=track(next);clearTimeout(t.stop);start(t,s).then(paint,()=>{if(now===next)now='';paint()})}
   }
   paint()

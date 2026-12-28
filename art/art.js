@@ -48,12 +48,42 @@ vec3 light(vec3 c,vec2 q){
  float g=length((q-${px(964,597)})*asp);
  return c+vec3(1.,.08,.05)*(.5+.5*sin(t*1.2))*.16*smoothstep(.045,0.,g);}`}
 }
+// Pictures inside a scene, placed just before the line that matches `line`.
+// k goes from 0 to 1 as the reader scrolls the picture up; spin is the time since then.
+const MOMENTS=[
+  {scene:'scene-21',line:/happening again/i,img:'chapter-2-frozen.webp',depth:'chapter-2-frozen-depth.png',w:1536,h:1024,focus:[.72,.5],rest:.16,
+    alt:'The same platform at midnight, dark and empty. Raindrops hang still in the air. Harry reaches towards one while two golden headlights appear down the tracks.',
+    // Time has stopped: the rain never moves. Only the headlights, the air around the train and the clock do.
+    fx:`#define TRAIN ${px(1327,440)}
+#define CLOCK ${px(836,214)}
+vec2 move(vec2 q){vec2 d=(q-TRAIN)*asp;float r=length(d);
+ q+=d/max(r,.001)/asp*.0032*k*sin(r*150.-t*4.)*smoothstep(.05,.1,r)*smoothstep(.24,.13,r);
+ vec2 s=box(q,${px(306,398)},${px(346,460)},.008);q.x+=s.x*s.y*.0028*sin(q.y*95.+t*1.9);return q;}
+float hand(vec2 p,float a,float len,float w){vec2 d=vec2(sin(a),-cos(a));float h=clamp(dot(p,d),-.008,len);return smoothstep(w+.0012,w,length(p-d*h));}
+vec3 light(vec3 c,vec2 q){
+ vec2 p=(q-CLOCK)*asp;float r=length(p);
+ if(r<.08&&abs(p.x)<.0125&&p.y<.014){vec2 m=p.y<-.014?vec2(p.x,-p.y):vec2(p.x+(p.x<0.?-.025:.025),p.y);c=texture2D(img,CLOCK+m/asp).rgb;}
+ if(r<.075){float a=-spin*spin*.35/(1.+spin*.12);vec3 ink=vec3(.10,.085,.075);
+  c=mix(c,ink,hand(p,a,.066,.0022));c=mix(c,ink,hand(p,a/12.,.043,.0034));c=mix(c,ink,smoothstep(.0075,.006,r));}
+ vec2 d=(q-TRAIN)*asp;float far=length(d*vec2(1.,1.15));
+ float gold=smoothstep(.05,.22,c.r-c.b);
+ vec3 night=mix(vec3(.085,.098,.150),vec3(.122,.134,.192),smoothstep(.28,.46,q.y));
+ c=mix(c,night,(1.-k)*smoothstep(.17,.10,far)*smoothstep(.512,.49,q.y));
+ float track=smoothstep(.49,.52,q.y)*smoothstep(.74,.80,q.x);
+ c=mix(c,dot(c,vec3(.333))*vec3(.32,.38,.54),(1.-k)*track*gold);
+ float l=min(length((q-${px(1301,478)})*asp),length((q-${px(1356,478)})*asp)),b=k*(.92+.08*sin(t*7.)*sin(t*3.1));
+ c+=vec3(1.,.74,.38)*b*(.5*smoothstep(.022,0.,l)+.2*smoothstep(.13,0.,l)*smoothstep(.13,0.,l));
+ float blue=smoothstep(.12,.45,c.b-c.r);c*=1.+blue*.3*sin(t*2.1);
+ float g=length((q-${px(1089,400)})*asp);c+=vec3(1.,.85,.6)*(.6+.4*sin(t*1.1))*.2*smoothstep(.035,0.,g);
+ float car=length((q-${px(1023,634)})*asp);return c+vec3(1.,.1,.06)*(.5+.5*sin(t*1.2))*.16*smoothstep(.045,0.,car);}`}
+]
 const css=document.createElement('style')
 css.textContent=`
 #read .open{position:relative;margin:0 0 44px;height:clamp(420px,76vh,820px);background:#12181b;overflow:hidden;color:#f4efe4}
 #read .open img,#read .open canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 55%}
 #read .open canvas{opacity:0;transition:opacity .6s}#read .open canvas.go{opacity:1}
 #read .open::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(to top,rgba(9,14,17,.82),rgba(9,14,17,.35) 28%,transparent 52%)}
+#read .moment{margin:34px 0}#read .moment::after{display:none}
 #read .open div{position:absolute;z-index:1;left:clamp(20px,4vw,48px);right:20px;bottom:clamp(24px,4vw,44px)}
 #read .open span{display:block;font:600 14px/1.4 Inter,sans-serif;margin-bottom:8px}
 #read .open b{display:block;font:300 clamp(38px,5.4vw,72px)/1.02 var(--serif);letter-spacing:-.02em;text-wrap:balance}
@@ -63,7 +93,7 @@ css.textContent=`
 document.head.append(css)
 const calm=matchMedia('(prefers-reduced-motion:reduce)')
 const VS='attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;v.y=1.-v.y;gl_Position=vec4(p,0.,1.);}'
-const FS=fx=>`precision highp float;varying vec2 v;uniform sampler2D img,dep;uniform vec2 view,size,focus,look;uniform float t,rest;
+const FS=fx=>`precision highp float;varying vec2 v;uniform sampler2D img,dep;uniform vec2 view,size,focus,look;uniform float t,rest,k,spin;
 #define asp vec2(size.x/size.y,1.)
 float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 vec2 box(vec2 q,vec2 a,vec2 b,float e){return smoothstep(a,a+e,q)*(1.-smoothstep(b-e,b,q));}
@@ -76,14 +106,13 @@ void main(){
  gl_FragColor=vec4(light(texture2D(img,q).rgb,q),1.);}`
 const load=n=>new Promise((ok,no)=>{const i=new Image;i.onload=()=>ok(i);i.onerror=no;i.src=new URL(n,base)})
 
-function make(group,a){
-  const f=document.createElement('figure');f.className='open'
-  const [num,...rest]=group.split(' — ')
+function make(a,group){
+  const f=document.createElement('figure');f.className=group?'open':'open moment'
   const im=document.createElement('img');im.alt=a.alt;im.loading='lazy';im.style.objectPosition=a.focus.map(x=>x*100+'%').join(' ');im.src=new URL(a.img,base)
   const c=document.createElement('canvas');c.setAttribute('aria-hidden','true')
-  const d=document.createElement('div');d.setAttribute('aria-hidden','true')
-  const n=document.createElement('span'),b=document.createElement('b');n.textContent=num;b.textContent=rest.join(' — ');d.append(n,b)
-  f.append(im,c,d)
+  f.append(im,c)
+  if(group){const [num,...rest]=group.split(' — '),d=document.createElement('div');d.setAttribute('aria-hidden','true')
+  const n=document.createElement('span'),b=document.createElement('b');n.textContent=num;b.textContent=rest.join(' — ');d.append(n,b);f.append(d)}
   if(!calm.matches)live(f,c,a).catch(()=>{}) // Without WebGL the still picture stays.
   return f
 }
@@ -99,12 +128,14 @@ async function live(f,c,a){
   ;[im,dp].forEach((x,i)=>{g.activeTexture(g.TEXTURE0+i);g.bindTexture(g.TEXTURE_2D,g.createTexture());g.texImage2D(g.TEXTURE_2D,0,g.RGB,g.RGB,g.UNSIGNED_BYTE,x)
     for(const [k,v] of [[g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE],[g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE],[g.TEXTURE_MIN_FILTER,g.LINEAR],[g.TEXTURE_MAG_FILTER,g.LINEAR]])g.texParameteri(g.TEXTURE_2D,k,v)})
   g.uniform1i(U('img'),0);g.uniform1i(U('dep'),1);g.uniform2f(U('size'),a.w,a.h);g.uniform2f(U('focus'),...a.focus);g.uniform1f(U('rest'),a.rest)
-  const uv=U('view'),ul=U('look'),ut=U('t');let mx=0,my=0,x=0,y=0,on=false,id=0,lost=false
+  const uv=U('view'),ul=U('look'),ut=U('t'),uk=U('k'),us=U('spin');let k=0,spin=0,prev=0,mx=0,my=0,x=0,y=0,on=false,id=0,lost=false
   addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){mx=e.clientX/innerWidth*2-1;my=e.clientY/innerHeight*2-1}},{passive:true})
   const draw=ms=>{id=0;if(!on||lost)return
     const r=Math.min(devicePixelRatio||1,1.75),w=Math.round(f.clientWidth*r),h=Math.round(f.clientHeight*r)
     if(w&&h){if(c.width!==w||c.height!==h){c.width=w;c.height=h;g.viewport(0,0,w,h)}
       const t=ms/1000,s=f.getBoundingClientRect().top/innerHeight
+      k=Math.max(k,Math.min(1,Math.max(0,(.42-s)/.45)));if(k>.5)spin+=Math.min(.1,t-prev);prev=t
+      g.uniform1f(uk,k*k*(3-2*k));g.uniform1f(us,spin%600)
       x+=(mx-x)*.05;y+=(my-y)*.05
       g.uniform2f(uv,w,h);g.uniform2f(ul,x*.022+Math.sin(t*.22)*.009,y*.012+Math.max(-1,Math.min(1,s))*.03);g.uniform1f(ut,t%3600);g.drawArrays(g.TRIANGLES,0,3);c.classList.add('go')}
     id=requestAnimationFrame(draw)}
@@ -116,11 +147,16 @@ const read=document.getElementById('read'),main=document.querySelector('main'),m
 // The picture runs from the reading column to the right edge of the window; on phones it fills the width.
 function fit(){const r=read.getBoundingClientRect(),W=document.documentElement.clientWidth,phone=innerWidth<=820
   for(const f of read.querySelectorAll('.open')){f.style.marginRight=r.right-W+'px';f.style.marginLeft=phone?-r.left+'px':''
+    if(f.classList.contains('moment'))continue
     f.style.marginTop=f===read.firstElementChild?'-'+getComputedStyle(main).paddingTop:'120px'
     f.nextElementSibling.style.scrollMarginTop=f.offsetHeight+44+54+'px'}}
 function place(){for(const h of read.querySelectorAll('h2.chap')){const g=h.querySelector('small')?.textContent,a=ART[g]
-  if(a&&!h.previousElementSibling?.classList.contains('open'))h.before(made[g]??=make(g,a))}fit()}
+  if(a&&!h.previousElementSibling?.classList.contains('open'))h.before(made[g]??=make(a,g))}
+  for(const m of MOMENTS){if(m.el?.isConnected)continue
+    let e=read.querySelector('[data-r="'+m.scene+'"]')?.nextElementSibling;while(e&&e.tagName!=='H2'&&!m.line.test(e.textContent))e=e.nextElementSibling
+    if(e&&e.tagName!=='H2')e.before(m.el??=make(m))}
+  fit()}
 // The page calls this as it draws each heading, so jumps to a later scene land in the right place.
-window.chapterArt=h=>{if(h.matches('.chap'))place()}
+window.chapterArt=h=>{if(h.matches('.chap')||MOMENTS.some(m=>!m.el?.isConnected))place()}
 new ResizeObserver(fit).observe(document.body);place()
 }
