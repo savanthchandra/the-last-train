@@ -12,17 +12,17 @@ const OLD={rain:.7,warm:.5}, CITY={float:1,warm:.35}, QUIET={float:.35,dark:.3},
 const AIR={
   // Chapter 1: late morning sun, then the evening the rain comes.
   '01':{sun:1,dust:1},'02':{sun:.9,dust:.9},'03':{sun:.9,dust:.7},
-  '04':{sun:.7,dust:1,on:[[/background sounds gradually fade/i,{sun:.2}],[/flash of a rainy/i,{sun:0,rain:.7,flash:1}],[/thumb across the bracelet/i,{sun:.15,rain:.3},.24],[/^phone notification/i,{sun:.7,rain:0}]]},
+  '04':{sun:.7,dust:1,on:[[/background sounds gradually fade/i,{sun:.2}],[/flash of a rainy/i,{sun:0,rain:.7,flash:1}],[/thumb across the bracelet/i,{sun:.15,rain:.3},.14],[/^phone notification/i,{sun:.7,rain:0}]]},
   '05':{sun:.6,dust:.6},
-  '06':{sun:.55,dust:.5,on:[[/television becomes distant/i,{sun:.15}],[/i can hear rain/i,{sun:0,rain:.6}],[/pressure cooker/i,{sun:.55,rain:0},.14]]},
+  '06':{sun:.55,dust:.5,on:[[/television becomes distant/i,{sun:.15}],[/i can hear rain/i,{sun:0,rain:.6}],[/pressure cooker/i,{sun:.55,rain:0},.08]]},
   '07':{sun:.8,dust:.3},'08':{sun:.55,dust:.3},'09':{warm:.45,dust:.2,dark:.15},
   '10':{warm:.3,dark:.3,on:[[/rumble of thunder/i,{warm:.1,flash:1}],[/dark clouds/i,{warm:0,dark:.5}]]},
   '11':{dark:.3,on:[[/the rain begins/i,{rain:.7}],[/flash of lightning/i,{flash:1}]]},
-  '12':{rain:.7,dark:.25,on:[[/child.s laughter/i,{rain:.45,dark:.45}],[/^maya.*you okay/i,{rain:.8,dark:.25},.18],[/fade to black/i,{rain:0,dark:1}]]},
+  '12':{rain:.7,dark:.25,on:[[/child.s laughter/i,{rain:.45,dark:.45}],[/^maya.*you okay/i,{rain:.8,dark:.25},.1],[/fade to black/i,{rain:0,dark:1}]]},
   // Chapter 2: the platform, and the minute time stops.
   '13':{rain:.3},'14':{rain:.35},'15':{rain:.4},'16':{rain:.45},'17':{rain:.5},'18':{rain:.8},
   '19':{rain:.85,on:[[/^once\.$/i,{dip:1}],[/^twice\.$/i,{dip:2}]]},
-  '20':{rain:1,on:[[/flash of lightning/i,{flash:1}],[/electricity goes out/i,{dark:1}],[/emergency lights come on/i,{dark:.45},.2]]},
+  '20':{rain:1,on:[[/flash of lightning/i,{flash:1}],[/electricity goes out/i,{dark:1}],[/emergency lights come on/i,{dark:.45},.1]]},
   '21':{rain:1,dark:.45},
   '22':{rain:1,dark:.45,still:1,on:[[/golden headlights/i,{gold:.6}],[/slowly enters/i,{gold:1}],[/dim purple lights/i,{gold:.35,violet:.6}],[/doors slide open/i,{gold:.1,violet:1}]]},
   '23':{rain:1,dark:.3,still:1,violet:1,on:[[/^i step inside/i,{rain:0,still:0}]]},
@@ -73,13 +73,13 @@ const AIR={
 let want={...REST},show=0,mark=''
 // spark: 1 is one soft flash of lightning, -1 one dip of the lights. Each fades by itself.
 let spark=0,blink=0,hurry=2,frame=0,c,g,w=0,h=0,r=1,prev=0,shift=0,seen=scrollY
-const READ=.36
+const READ=.215 // The top of a line here puts its words 24% of the way down.
 function look(){
   // At the very end of the page the last lines can't rise that far, so the reading place comes down to them.
-  const H=innerHeight,low=Math.max(0,H*(1-READ)-Math.max(0,document.documentElement.scrollHeight-scrollY-H))
+  const H=innerHeight,line=Math.max(H*READ,90),low=Math.max(0,H-line-Math.max(0,document.documentElement.scrollHeight-scrollY-H))
   // Lines shown over a full-screen picture count once they have been shown.
-  const reached=(p,at=READ)=>{const b=p.closest('.stage .beats');return b?[...b.children].indexOf(p)<=(window.storyBeats?.[head.dataset.r]?.line??-1):p.getBoundingClientRect().top<=H*at+low}
-  let head=null;for(const x of read.querySelectorAll('h2[data-r]')){const p=x.previousElementSibling;if(head&&(p?.matches('.open:not(.moment)')?p:x).getBoundingClientRect().top>H*READ+low)break;head=x}
+  const reached=(p,at)=>{const b=p.closest('.stage .beats');return b?[...b.children].indexOf(p)<=(window.storyBeats?.[head.dataset.r]?.line??-1):p.getBoundingClientRect().top<=(at?H*at:line)+low}
+  let head=null;for(const x of read.querySelectorAll('h2[data-r]')){const p=x.previousElementSibling;if(head&&(p?.matches('.open:not(.moment)')?p:x).getBoundingClientRect().top>line+low)break;head=x}
   const id=head?.dataset.r||'',air=id.startsWith('scene-')&&AIR[id.slice(6)];show=air?1:0
   want={...REST};let dip=0,flash=0
   if(air){const {on=[],...base}=air;Object.assign(want,base)
