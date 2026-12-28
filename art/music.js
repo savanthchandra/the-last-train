@@ -1,8 +1,12 @@
 // Chapter music. Off until the reader turns it on; fades as they move between chapters.
+// A track may name the scene where the story calls for silence.
 // To add a chapter, put its track in art/ as an MP3 (so its first part can play alone) and add an entry to MUSIC.
 {
 const base=new URL('.',document.currentScript.src)
-const MUSIC={'Chapter 1 — An Ordinary Summer':'chapter-1.mp3'}
+const MUSIC={
+  'Chapter 1 — An Ordinary Summer':{file:'chapter-1.mp3'},
+  'Chapter 2 — Platform 7':{file:'chapter-2.mp3',until:'scene-20'} // 11:59 PM: “Background music gradually fades.”
+}
 const FADE=2.5,LEVEL=.8
 const store={get:()=>{try{return localStorage.getItem('music')==='on'}catch{return false}},set:v=>{try{localStorage.setItem('music',v?'on':'off')}catch{}}}
 const read=document.getElementById('read'),tracks={}
@@ -14,7 +18,7 @@ const b=document.createElement('button');b.id='music';b.type='button'
 const bars=document.createElement('i');bars.setAttribute('aria-hidden','true');bars.append(...[1,2,3].map(()=>document.createElement('s')))
 const word=document.createElement('span');word.textContent='Music';b.append(bars,word);document.querySelector('.bar details').before(b)
 
-const chapter=()=>{let g='';for(const h of read.querySelectorAll('h2.chap')){if(g&&h.getBoundingClientRect().top>innerHeight*.6)break;g=h.querySelector('small')?.textContent||g}return g}
+const chapter=()=>{let g='';for(const h of read.querySelectorAll('h2.chap')){const p=h.previousElementSibling;if(g&&(p?.matches('.open')?p:h).getBoundingClientRect().top>innerHeight*.6)break;g=h.querySelector('small')?.textContent||g}return g}
 // Tracks play from memory: Cloudflare Pages does not serve partial files, which Safari needs to stream audio.
 // The first part starts at once, then the full track takes over at the same moment.
 const FIRST=240000
@@ -40,10 +44,11 @@ async function start(t,s){
   t.part=x=>{if(now!==t.file||t.src)return;play(t,x,false);fade(t,LEVEL,s);paint()}
   const buf=await load(t);if(now!==t.file||t.src?.full)return
   const fresh=!t.src;play(t,buf,true);if(fresh)fade(t,LEVEL,s)}
+const wanted=()=>{const m=MUSIC[chapter()],end=m?.until&&read.querySelector('[data-r="'+m.until+'"]');return !m||end&&end.getBoundingClientRect().top<innerHeight*.6?'':m.file}
 function paint(){b.setAttribute('aria-pressed',want);b.classList.toggle('loading',!!(want&&now&&!tracks[now].src));b.classList.toggle('playing',!!(want&&now&&ctx?.state==='running'&&tracks[now].src))}
 function sync(s=FADE){
   if(!ctx)return paint()
-  const next=want&&!document.hidden?MUSIC[chapter()]||'':''
+  const next=want&&!document.hidden?wanted():''
   if(next!==now){
     const old=tracks[now];now=next
     if(old?.src){fade(old,0,s);clearTimeout(old.stop);old.stop=setTimeout(()=>halt(old),s*1000+80)}

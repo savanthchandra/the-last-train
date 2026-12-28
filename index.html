@@ -321,7 +321,7 @@ $('bw').onclick=()=>{shut();if(mode==='write')return;let id=cur;if(Date.now()>ho
 $('br').onclick=()=>{shut();if(mode==='read')return;mode='read';show();const h=document.querySelector('[data-r="'+cur+'"]');if(h&&cur!==live()[0]?.id)h.scrollIntoView();else top();fade($('read'))};
 const place=()=>{$('nav').style.top=Math.max(0,document.querySelector('.bar').getBoundingClientRect().bottom)+'px'};addEventListener('scroll',place,{passive:true});
 // While the reader scrolls, keep the scene list and the address on the scene they are reading.
-function follow(){if(!ready||(mode==='write'&&!ro)||Date.now()<hold)return;const H=[...document.querySelectorAll('#read h2')];let h=H[0];for(const x of H)if(x.getBoundingClientRect().top<160)h=x;
+function follow(){if(!ready||(mode==='write'&&!ro)||Date.now()<hold)return;const H=[...document.querySelectorAll('#read h2')];let h=H[0];for(const x of H){const p=x.previousElementSibling;if((p?.matches('.open')?p:x).getBoundingClientRect().top<160)h=x}
  if(scrollY>0&&scrollY+innerHeight>=document.documentElement.scrollHeight-2)h=H.at(-1);
  const id=h?.dataset.r;if(!id||id===cur)return;cur=id;ls.set('last',id);history.replaceState(null,'','#'+id);
  const n=$('nav');for(const b of n.querySelectorAll('[data-id]'))b.setAttribute('aria-current',b.dataset.id===id);
