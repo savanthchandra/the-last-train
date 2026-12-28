@@ -58,7 +58,9 @@ button,#ng{transition:color .2s,background-color .2s,box-shadow .25s,opacity .2s
 .interlude{display:block;color:var(--ink);text-decoration:none;padding:12px 0}
 .interlude:hover,.interlude small{color:var(--red)}
 .interlude small{display:block;font:600 14px/1.5 Inter,system-ui,sans-serif;margin-bottom:6px}
-#read .interlude{margin-top:36px;border-top:1px solid var(--line);padding-top:24px;font:400 clamp(24px,4vw,32px)/1.25 var(--serif)}
+#read .interlude{margin-top:56px;border-top:1px solid var(--line);padding-top:20px;scroll-margin-top:76px}
+#read .interlude small{margin-bottom:12px}
+#read .interlude iframe{display:block;width:100%;height:72vh;height:72svh;border:1px solid var(--line);border-radius:6px}
 #read .trail{scroll-margin-top:90px}
 
 details{position:relative;font:15px/1.5 Inter,system-ui,sans-serif;color:var(--mute)}
@@ -100,9 +102,26 @@ async function save(id){clearTimeout(tm[id]);if(busy.has(id)||!dirty.has(id))ret
 function nav(){const n=$('nav'),was={};for(const b of n.querySelectorAll('[data-id]'))was[b.dataset.id]=b.offsetTop;build(n);if(!calm.matches)for(const b of n.querySelectorAll('[data-id]')){const d=was[b.dataset.id]-b.offsetTop;if(d)b.animate?.([{transform:'translateY('+d+'px)'},{transform:'none'}],{duration:260,easing:ease})}}
 function interlude(){
  const link=el('a','interlude')
- link.href='voss/part-1/?from=chapter-6'
+ link.href='voss/part-1/'
+ link.onclick=e=>{
+  if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return
+  e.preventDefault()
+  open('scene-72',1)
+  const panel=$('voss-interlude')
+  panel.scrollIntoView({behavior:how()})
+  panel.querySelector('iframe').focus({preventScroll:true})
+ }
  link.append(el('small','','Interlude · The Man Who Wanted Tomorrow'),'Part I — The Scientist →')
  return link
+}
+function interludeReader(){
+ const panel=el('section','interlude'),frame=el('iframe')
+ panel.id='voss-interlude'
+ frame.title='The Man Who Wanted Tomorrow · Part I — The Scientist'
+ frame.loading='lazy'
+ frame.src='voss/part-1/?view=interlude'
+ panel.append(el('small','','Interlude · Adrian Voss'),frame)
+ return panel
 }
 function build(n){n.replaceChildren();
  for(const [g,a] of groups()){n.append(el('h2','',g||'No chapter'));for(const s of a){const b=el('button','',s.title||'Untitled');b.dataset.id=s.id;b.setAttribute('aria-current',s.id===cur);b.onclick=()=>open(s.id,1);n.append(b);if(ro&&s.id==="scene-72")n.append(interlude())}}
@@ -306,7 +325,7 @@ function read(a){const r=$('read'),from=a.findIndex(s=>s.id===far);r.replaceChil
    if(on)r.append(line(L[j]))}
   // Nothing after an unanswered choice is shown, unless the reader jumped past it from the scene list.
   if(wait&&i>=from)return
-  if(ro&&s.id==='scene-72')r.append(interlude())
+  if(ro&&s.id==='scene-72')r.append(interludeReader())
  }}
 $('again').onclick=()=>{const old=picks,at=cur,was=far;picks={};far='';ls.set('picks',picks);open(live()[0].id,2);say('Your choices were cleared.','Undo',()=>{picks=old;far=was;ls.set('picks',picks);open(at,2)})};
 for(const [i,k] of [['nt','title'],['ng','group'],['nb','body']])$(i).oninput=()=>{const s=S[cur];if(!s)return;s[k]=$(i).value;touch(cur);if(k==='title')document.querySelector('nav [data-id="'+cur+'"]').textContent=s.title||'Untitled';if(k==='body'){count();grow()}};
