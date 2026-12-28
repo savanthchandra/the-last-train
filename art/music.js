@@ -15,19 +15,24 @@ const bars=document.createElement('i');bars.setAttribute('aria-hidden','true');b
 const word=document.createElement('span');word.textContent='Music';b.append(bars,word);document.querySelector('.bar details').before(b)
 
 const chapter=()=>{let g='';for(const h of read.querySelectorAll('h2.chap')){if(g&&h.getBoundingClientRect().top>innerHeight*.6)break;g=h.querySelector('small')?.textContent||g}return g}
-function track(file){if(tracks[file])return tracks[file]
-  const a=new Audio(new URL(file,base));a.loop=true;a.preload='auto'
-  const g=ctx.createGain();g.gain.value=0;ctx.createMediaElementSource(a).connect(g).connect(ctx.destination)
-  return tracks[file]={a,g,stop:0}}
+// The whole track is loaded and played from memory: Cloudflare Pages does not serve partial files, which Safari needs to stream audio.
+function track(file){return tracks[file]??={file,at:0,since:0,src:null,g:null,stop:0,buf:null}}
+const load=t=>t.buf??=fetch(new URL(t.file,base)).then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer()}).then(x=>ctx.decodeAudioData(x)).catch(e=>{t.buf=null;throw e})
 function fade(t,to,s){const p=t.g.gain,n=ctx.currentTime;p.cancelScheduledValues(n);p.setValueAtTime(p.value,n);p.linearRampToValueAtTime(to,n+s)}
-function paint(){b.setAttribute('aria-pressed',want);b.classList.toggle('playing',!!(want&&now&&ctx?.state==='running'&&!tracks[now].a.paused))}
+function halt(t){if(!t.src)return;t.at=(t.at+ctx.currentTime-t.since)%t.src.buffer.duration;t.src.stop();t.src.disconnect();t.src=null;if(now!==t.file)t.buf=null} // Frees the memory; the browser cache keeps the file.
+async function start(t,s){
+  const buf=await load(t);if(now!==t.file)return
+  if(!t.g){t.g=ctx.createGain();t.g.gain.value=0;t.g.connect(ctx.destination)}
+  if(!t.src){t.src=ctx.createBufferSource();t.src.buffer=buf;t.src.loop=true;t.src.connect(t.g);t.src.start(0,t.at);t.since=ctx.currentTime}
+  fade(t,LEVEL,s)}
+function paint(){b.setAttribute('aria-pressed',want);b.classList.toggle('playing',!!(want&&now&&ctx?.state==='running'&&tracks[now].src))}
 function sync(s=FADE){
   if(!ctx)return paint()
   const next=want&&!document.hidden?MUSIC[chapter()]||'':''
   if(next!==now){
     const old=tracks[now];now=next
-    if(old){fade(old,0,s);clearTimeout(old.stop);old.stop=setTimeout(()=>old.a.pause(),s*1000+80)}
-    if(next){const t=track(next);clearTimeout(t.stop);fade(t,LEVEL,s);t.a.play().then(paint,()=>{if(now===next)now='';paint()})}
+    if(old?.src){fade(old,0,s);clearTimeout(old.stop);old.stop=setTimeout(()=>halt(old),s*1000+80)}
+    if(next){const t=track(next);clearTimeout(t.stop);start(t,s).then(paint,()=>{if(now===next)now='';paint()})}
   }
   paint()
 }
