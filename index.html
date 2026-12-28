@@ -78,7 +78,7 @@ details a:hover,summary:hover{color:var(--red)}
 <div id="read" hidden></div><p id="empty" hidden>No scenes yet. Add one from the scene list.</p></section></main>
 <script>{
 const $=i=>document.getElementById(i),S={},dirty=new Set(),busy=new Set(),tm={};
-let db,dls,cur=location.hash.slice(1),hold=0,mode='write',ready=false,ro=true,far='';
+window.startAt=location.hash.slice(1);let db,dls,cur=location.hash.slice(1),hold=0,mode='write',ready=false,ro=true,far='';
 const ls={get:k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}},del:k=>{try{localStorage.removeItem(k)}catch{}}};
 // A first-time reader always starts at the first scene, even from a link to a later one.
 if(!window.claude&&cur&&!ls.get('last')&&!ls.get('picks')){cur='';history.replaceState(null,'',location.pathname+location.search)}
@@ -392,4 +392,4 @@ const fail=()=>stat('Could not open the story. Reload the page.',1);
  g=x.createLinearGradient(0,0,W*.6,0);g.addColorStop(0,'rgba(8,12,14,.6)');g.addColorStop(1,'rgba(8,12,14,0)');x.fillStyle=g;x.fillRect(0,0,W,H)};
  new ResizeObserver(draw).observe(c)}
 </script>
-<script src="art/art.js?v=fdc1259b"></script><script src="art/music.js?v=fdc1259b"></script></body></html>
+<script src="art/art.js?v=4633a275"></script><script src="art/music.js?v=4633a275"></script></body></html>

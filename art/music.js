@@ -23,16 +23,21 @@ const chapter=()=>{let g='';for(const h of read.querySelectorAll('h2.chap')){con
 // Tracks play from memory: Cloudflare Pages does not serve partial files, which Safari needs to stream audio.
 // The first part starts at once, then the full track takes over at the same moment.
 const FIRST=240000
-// The rain lies under the music in one chapter and stops dead when time does. Only in the full-screen test for now.
-const RAIN={file:'rain.mp3',in:'Chapter 2 — Platform 7'},TRY=new URLSearchParams(location.search).has('test')
+// Full-screen test only: sounds that play along with the chapter's music. Rain stops dead when time does; the train arrives with its headlights.
+const TRY=new URLSearchParams(location.search).has('test'),STAGE='Chapter 2 — Platform 7'
 const past=id=>{const h=read.querySelector('[data-r="'+id+'"]');return !!h&&h.getBoundingClientRect().top<innerHeight*.6}
-let wet=false
-function weather(){
+const LAYERS=[
+  {file:'rain.mp3',in:2.5,out:b=>b?.frozen?.05:1.5,on:b=>!b?.frozen},
+  {file:'hum.mp3',level:1.2,in:1.2,out:()=>past('scene-23')?5:.6,on:b=>(b?b.lights:past('scene-22'))&&!past('scene-23')}
+]
+function layers(){
   if(!TRY||!ctx)return
-  const on=want&&!document.hidden&&chapter()===RAIN.in&&!window.storyBeat?.frozen
-  if(on===wet)return;wet=on;const t=track(RAIN.file)
-  if(on){clearTimeout(t.stop);t.live=true;start(t,2.5)}
-  else{t.live=false;const s=window.storyBeat?.frozen?.05:1.5;if(t.src){fade(t,0,s);clearTimeout(t.stop);t.stop=setTimeout(()=>halt(t),s*1000+80)}}}
+  const here=want&&!document.hidden&&chapter()===STAGE,beat=window.storyBeat
+  if(here&&past('scene-20')&&!past('scene-23'))load(track('hum.mp3')).catch(()=>{}) // Ready before the train is.
+  for(const l of LAYERS){const t=track(l.file),on=!!(here&&l.on(beat));if(on===!!t.live)continue
+    t.live=on;clearTimeout(t.stop)
+    if(on){t.level=l.level;start(t,l.in).catch(()=>{t.live=false})}
+    else if(t.src){const s=l.out(beat);fade(t,0,s);t.stop=setTimeout(()=>halt(t),s*1000+80)}}}
 const active=t=>t.live||now===t.file
 function track(file){return tracks[file]??={file,at:0,since:0,src:null,g:null,stop:0,buf:null,part:null}}
 function load(t){return t.buf??=(async()=>{
@@ -52,22 +57,25 @@ function play(t,buf,full){
 function halt(t){if(!t.src)return;t.at+=ctx.currentTime-t.since;if(t.src.full)t.at%=t.src.buffer.duration;t.src.stop();t.src=null;if(!active(t))t.buf=null} // Frees the memory; the browser cache keeps the file.
 async function start(t,s){
   if(!t.g){t.g=ctx.createGain();t.g.gain.value=0;t.g.connect(ctx.destination)}
-  if(t.src)fade(t,LEVEL,s)
-  t.part=x=>{if(!active(t)||t.src)return;play(t,x,false);fade(t,LEVEL,s);paint()}
+  const level=()=>t.level??LEVEL
+  if(t.src)fade(t,level(),s)
+  t.part=x=>{if(!active(t)||t.src)return;play(t,x,false);fade(t,level(),s);paint()}
   const buf=await load(t);if(!active(t)||t.src?.full)return
-  const fresh=!t.src;play(t,buf,true);if(fresh)fade(t,LEVEL,s)}
-const wanted=()=>{const b=window.storyBeat;if(b?.frozen&&chapter()===RAIN.in&&!past('scene-23'))return b.lights?{file:'hum.mp3',fade:4}:{file:'',fade:.12} // Time stops: silence, until the train.
+  const fresh=!t.src;play(t,buf,true);if(fresh)fade(t,level(),s)}
+const wanted=()=>{const b=window.storyBeat
+  if(TRY&&chapter()===STAGE&&!past('scene-23'))return b?.frozen&&!b.lights?{file:'',fade:.12}:{file:'chapter-2.mp3',fade:b?.lights?3:FADE,level:b?.lights?.6:LEVEL} // Silence while time stands still; the music returns under the train.
   let p;for(const x of MUSIC[chapter()]||[]){const h=x.from&&read.querySelector('[data-r="'+x.from+'"]');if(!x.from||h&&h.getBoundingClientRect().top<innerHeight*.6)p=x}return p}
 function paint(){b.setAttribute('aria-pressed',want);b.classList.toggle('loading',!!(want&&now&&!tracks[now].src));b.classList.toggle('playing',!!(want&&now&&ctx?.state==='running'&&tracks[now].src))}
 function sync(s){
-  weather()
+  layers()
   if(!ctx)return paint()
   const part=want&&!document.hidden?wanted():null,next=part?.file||''
   s??=part?.fade||FADE
+  if(next&&next===now&&part.level&&tracks[now].level!==part.level){const t=tracks[now];t.level=part.level;if(t.src)fade(t,t.level,s)}
   if(next!==now){
     const old=tracks[now],out=Math.min(s,5);now=next
     if(old?.src){fade(old,0,out);clearTimeout(old.stop);old.stop=setTimeout(()=>halt(old),out*1000+80)}
-    if(next){const t=track(next);clearTimeout(t.stop);start(t,s).then(paint,()=>{if(now===next)now='';paint()})}
+    if(next){const t=track(next);t.level=part.level;clearTimeout(t.stop);start(t,s).then(paint,()=>{if(now===next)now='';paint()})}
   }
   paint()
 }

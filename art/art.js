@@ -5,7 +5,7 @@
 const base=new URL('.',document.currentScript.src)
 // ?test in the address turns on the full-screen version of a moment and tucks the scene list away.
 const TRY=new URLSearchParams(location.search).has('test')
-let jump=TRY&&location.hash.slice(1) // A test link opens at its scene even for someone who hasn't read that far.
+let jump=TRY&&window.startAt // A test link opens at its scene even for someone who hasn't read that far.
 const px=(x,y)=>`vec2(${(x/1536).toFixed(5)},${(y/1024).toFixed(5)})`
 const ART={
   'Chapter 1 — An Ordinary Summer':{img:'chapter-1.webp',depth:'chapter-1-depth.png',w:1536,h:1024,focus:[.5,.55],rest:.34,
@@ -218,18 +218,19 @@ function act(){for(const m of MOMENTS){if(!m.box?.isConnected)continue
   const inside=r.top<=0&&r.bottom>=innerHeight-1;if(inside!==pinned){pinned=inside;document.body.classList.toggle('cinema',inside)}
   if(i===m.now)continue;m.now=i
   m.lines.forEach((p,j)=>p.classList.toggle('on',j===Math.max(0,Math.min(i,n-1))&&i<n+1))
-  m.el.beat={frozen:i>=m.freeze,smash:i>=m.smash,lights:i>=n};window.storyBeat=m.el.beat;dispatchEvent(new Event('storybeat'))}}
+  m.el.beat={frozen:i>=m.freeze,smash:i>=m.smash,lights:i>=n-1};window.storyBeat=m.el.beat;dispatchEvent(new Event('storybeat'))}}
 if(TRY){document.body.classList.add('try');addEventListener('scroll',act,{passive:true});addEventListener('resize',act)
   // The bar returns when the mouse nears the top, or with a tap on the picture.
   let peek=0;const show=()=>{document.body.classList.add('peek');clearTimeout(peek);peek=setTimeout(()=>document.body.classList.remove('peek'),2500)}
   addEventListener('pointermove',e=>{if(pinned&&e.clientY<90)show()},{passive:true})
   addEventListener('click',e=>{if(e.target.closest('.stage'))show()
     const n=document.getElementById('nav');if(n.classList.contains('open')&&!e.target.closest('#nav,#list-btn')){n.classList.remove('open');document.getElementById('list-btn').setAttribute('aria-expanded',false)}})}
+function land(){if(jump&&read.querySelector('h2[data-r]')){const id=jump;jump='';setTimeout(()=>document.querySelector('#nav [data-id="'+CSS.escape(id)+'"]')?.click(),60)}}
 let tint='',wait=0
 function paint(){let g='',id='';for(const h of read.querySelectorAll('h2[data-r]')){const p=h.previousElementSibling;if(id&&(p?.matches('.open:not(.moment)')?p:h).getBoundingClientRect().top>innerHeight*.55)break;id=h.dataset.r;g=h.querySelector('small')?.textContent||g}
   const [d,l]=mood(g,id),c='light-dark('+l+','+d+')';if(id&&c!==tint){tint=c;document.documentElement.style.setProperty('--bg',c)}}
 addEventListener('scroll',()=>{wait||=setTimeout(()=>{wait=0;paint()},150)},{passive:true})
 // The page calls this as it draws each heading, so jumps to a later scene land in the right place.
 window.chapterArt=h=>{if(h.matches('.chap')||MOMENTS.some(m=>!m.el?.isConnected))place()}
-new MutationObserver(()=>{place();paint();if(jump&&read.querySelector('h2[data-r]')){const id=jump;jump='';setTimeout(()=>document.querySelector('#nav [data-id="'+CSS.escape(id)+'"]')?.click(),60)}}).observe(read,{childList:true});new ResizeObserver(fit).observe(document.body);place();paint()
+new MutationObserver(()=>{place();paint();land()}).observe(read,{childList:true});new ResizeObserver(fit).observe(document.body);place();paint();land()
 }
