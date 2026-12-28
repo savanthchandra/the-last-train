@@ -323,6 +323,55 @@ vec3 light(vec3 c,vec2 q){
  if(a>0.){float g=(at<10.?at-6.6:at-13.)*.5+.006*sin(t*1.1);vec4 o=person(q,.79+g,false,-1.,2.);o.rgb=o.rgb*vec3(1.1,.9,.75);
   c=mix(c,o.rgb,o.a*a*(1.-hand));o=person(q,.60+g,true,1.,2.1);c=mix(c,o.rgb,o.a*a*(1.-hand));o=person(q,.695+g,false,1.,2.25);c=mix(c,o.rgb,o.a*a*(1.-hand));}
  return c;}`},
+  {scene:'scene-86',line:/a scream comes through the wall/i,from:/^the reception area/i,split:95,out:1,act:.42,freeze:0,smash:99,
+    path:[[0,.42],[4,.72],[5,.6],[6,.86],[7,.55],[12,.44],[16,.52],[17,.45],[18,.52],[19,.33],[20,.52],[21,.46],[24,.72],[25,.385],[29,.6],[31,.4],[32,.7],[33,.45],[35,.38]],
+    img:'chapter-7-glass.webp',depth:'chapter-7-glass-depth.png',w:1536,h:1024,focus:[.46,.5],rest:.3, // In the depth map green is the friends and blue the glass.
+    alt:'Harry, Maya and Ryan stand at a scratched window. In the worn medical room beyond, a thin blue being with four arms lies cuffed to a metal table under one harsh lamp, looking straight at them.',
+    // Black glass until the lights come on (2). The view then goes where Harry looks; the eyes follow the reader.
+    fx:`#define ON(a) smoothstep(a-.5,a+.35,at)
+#define P(x,y) (vec2(x,y)/vec2(1536.,1024.))
+float near(vec2 q,vec2 a,float r){return smoothstep(r,r*.35,length((q-a)*vec2(1536.,1024.)));}
+vec2 move(vec2 q){vec3 v=vec3(.5,.42,1.);
+ v=mix(v,vec3(.74,.38,1.5),ON(4.));v=mix(v,vec3(.58,.4,1.45),ON(5.));v=mix(v,vec3(1.012,.34,2.),ON(6.));v=mix(v,vec3(.6,.42,1.08),ON(7.));
+ v=mix(v,vec3(.45,.44,1.3),ON(12.));v=mix(v,vec3(.44,.45,1.55),ON(13.));v=mix(v,vec3(.45,.5,1.9),ON(14.));v=mix(v,vec3(.45,.45,1.7),ON(15.));v=mix(v,vec3(.525,.445,2.),ON(16.));v=mix(v,vec3(.47,.44,1.35),ON(17.));v=mix(v,vec3(.525,.455,2.3),ON(18.));v=mix(v,vec3(.31,.38,1.9),ON(19.));v=mix(v,vec3(.525,.445,1.8),ON(20.));v=mix(v,vec3(.5,.43,1.2),ON(21.));
+ v=mix(v,vec3(.6,.42,1.),ON(24.));v=mix(v,vec3(.372,.412,2.9),ON(25.));v=mix(v,vec3(.42,.52,2.6),ON(27.));v=mix(v,vec3(.405,.485,2.1),ON(28.));v=mix(v,vec3(.5,.42,1.05),ON(29.));v=mix(v,vec3(.385,.43,1.6),ON(31.));v=mix(v,vec3(.6,.42,1.05),ON(32.));v=mix(v,vec3(.46,.44,1.3),ON(33.));v=mix(v,vec3(.375,.42,2.7),ON(35.));v=mix(v,vec3(.375,.42,3.1),ON(36.));
+ q=vec2(v.x,v.y)+(q-vec2(v.x,.42))/v.z;
+ float cry=ON(35.);
+ q+=cry*(.0016+.003*ON(36.))*vec2(sin(t*31.),sin(t*37.+1.))/v.z;
+ vec2 px=vec2(1536.,1024.);
+ q.y+=(.8+1.*ON(25.))*sin(t*(1.5+1.2*ON(25.)))/1024.*near(q,P(715.,452.),95.);
+ q.x+=.8*sin(t*2.3)*sin(t*.7)/1536.*near(q,P(860.,400.),80.);
+ vec2 e=vec2(clamp(look.x*110.,-2.3,2.3)+2.2*(smoothstep(24.8,25.2,at)-2.*smoothstep(25.4,25.9,at)+smoothstep(26.3,26.8,at)),0.);e.y=-e.x*.35;
+ q-=e/px*(near(q,P(553.5,431.5),11.)+near(q,P(592.5,403.8),11.));
+ float lift=ON(28.);
+ q+=vec2(1.1*sin(t*13.)*ON(27.),lift*(10.+1.2*sin(t*9.)))/px*near(q,P(668.,556.),30.);
+ q+=cry*vec2(3.,5.)/px*near(q,P(560.,415.),120.);
+ vec2 m=(q-P(602.,451.))*px,n=vec2(.56,.83);q-=n*dot(m,n)*.5*cry*near(q,P(602.,451.),19.)/px;
+ return q;}
+vec3 light(vec3 c,vec2 q){
+ vec3 d=texture2D(dep,q).rgb;float glass=d.b,who=d.g;
+ float way=q.y*.55,on=smoothstep(1.15+way,1.3+way,at);on*=1.-.75*step(.55,hash(vec2(floor(t*14.),3.)))*smoothstep(1.98,1.6,at); // The far lamps first.
+ float lamp=1.-.16*step(.93,hash(vec2(floor(t*11.),1.)))-.03*sin(t*8.);
+ vec2 l=(q-P(705.,262.))*asp;
+ vec3 lit=c*1.3*mix(1.,lamp,smoothstep(.5,.05,length(l)));
+ lit+=vec3(.6,.75,.6)*.1*lamp*smoothstep(.26,0.,length(l));
+ vec3 off=c*mix(vec3(.16,.17,.2),vec3(.022,.024,.03),glass);
+ float ad=smoothstep(.16,0.,length((q-P(85.,196.))*asp));
+ off+=c*ad+glass*vec3(1.,.42,.12)*.05*(1.+.25*sin(t*1.3))*smoothstep(.5,0.,length((q-P(520.,330.))*asp*vec2(.8,1.3)));
+ off+=who*vec3(.02,.022,.028);
+ c=mix(off,lit,on);
+ // What the customer sees on the glass: rows of light, never words. One goes out on 23.
+ float show=max(ON(8.)*(1.-ON(12.)),ON(22.)*(1.-ON(24.)));
+ if(show>0.){vec2 z=(q*vec2(1536.,1024.)-vec2(985.,212.))/vec2(240.,23.);float row=floor(z.y),h=hash(vec2(row,5.));
+  if(row>=0.&&row<8.&&z.x>0.&&z.x<1.){float f=fract(z.y),bar=smoothstep(.3,.38,f)*smoothstep(.62,.54,f)*(step(z.x,.12)+step(.2,z.x)*step(z.x,.35+.3*h)+step(.8,z.x));
+   float gone=row==3.?1.-smoothstep(22.6,23.,at)*step(20.,at):1.,price=step(.8,z.x)*ON(10.);
+   c+=mix(vec3(.35,.8,.75),vec3(1.,.55,.2),price)*bar*show*gone*smoothstep(row*.09,row*.09+.2,at<20.?at-7.5:1.)*(1.-who)*.38;}}
+ float red=smoothstep(.02,.09,c.r-max(c.g,c.b))*glass;c*=1.+red*ON(19.)*(1.-ON(20.))*(.5+.5*sin(t*4.4-q.y*90.));
+ // Everything but the eyes and the hand sinks away.
+ float still_=ON(25.)*(1.-ON(29.))+ON(35.),keep=max(near(q,P(580.,425.),190.),near(q,P(650.,545.),130.));c*=1.-.72*still_*(1.-keep);
+ float end=smoothstep(35.55,36.,at);vec2 f=(q-P(575.,420.))*vec2(1536.,1024.)/75.;c*=1.-end*(1.-.6*exp(-dot(f,f)*1.4));
+ c+=(hash(q*733.+fract(t))-.5)*.022*on;
+ return c;}`},
   {scene:'scene-97',line:/^i turn it over/i,from:/^i pull one of them/i,split:80,out:1,act:.42,freeze:0,smash:99,path:[[0,.5],[4,.7],[5,.5],[6,.42],[10,.44],[15,.585],[20,.5],[27,.44],[29,.5]],
     img:'chapter-7-photograph.webp',depth:'chapter-7-photograph-depth.png',w:1536,h:1024,focus:[.5,.5],rest:.45,
     alt:'Two hands hold an old photograph in a dark office: Harry and Hermione as children, laughing in a sunlit railway station. Hermione holds two fingers up behind Harry’s head.',
