@@ -545,7 +545,7 @@ addEventListener('click',e=>{if(e.target.closest('.stage'))show()
   const n=document.getElementById('nav');if(n.classList.contains('open')&&!e.target.closest('#nav,#list-btn')){n.classList.remove('open');document.getElementById('list-btn').setAttribute('aria-expanded',false)}})
 function land(){if(jump&&read.querySelector('h2[data-r]')){const id=jump;jump='';setTimeout(()=>document.querySelector('#nav [data-id="'+CSS.escape(id)+'"]')?.click(),60)}}
 let tint='',wait=0
-function paint(){let g='',id='';for(const h of read.querySelectorAll('h2[data-r]')){const p=h.previousElementSibling;if(id&&(p?.matches('.open:not(.moment)')?p:h).getBoundingClientRect().top>Math.max(innerHeight*.215,90))break;id=h.dataset.r;g=h.querySelector('small')?.textContent||g}
+function paint(){let g='',id='';for(const h of read.querySelectorAll('h2[data-r]')){const p=h.previousElementSibling;if(id&&(p?.matches('.open:not(.moment)')?p:h).getBoundingClientRect().top>Math.max(innerHeight*.27-16,90))break;id=h.dataset.r;g=h.querySelector('small')?.textContent||g}
   const [d,l]=mood(g,id),c='light-dark('+l+','+d+')';if(id&&c!==tint){tint=c;document.documentElement.style.setProperty('--bg',c)}}
 addEventListener('scroll',()=>{wait||=setTimeout(()=>{wait=0;paint()},150)},{passive:true})
 // The page calls this as it draws each heading, so jumps to a later scene land in the right place.
