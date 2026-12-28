@@ -77,12 +77,29 @@ vec3 light(vec3 c,vec2 q){
  float g=length((q-${px(1089,400)})*asp);c+=vec3(1.,.85,.6)*(.6+.4*sin(t*1.1))*.2*smoothstep(.035,0.,g);
  float car=length((q-${px(1023,634)})*asp);return c+vec3(1.,.1,.06)*(.5+.5*sin(t*1.2))*.16*smoothstep(.045,0.,car);}`}
 ]
+// The page fades to these behind the text: [dark theme, light theme]. A scene can override its chapter.
+const MOOD={
+  'Chapter 1 —':['#1c150f','#faf4e9'], // late morning sun
+  'Chapter 2 —':['#0b1422','#eef2f7'], // rain at night
+  'scene-21':['#05070d','#ebedf3'],'scene-22':['#05070d','#ebedf3'], // time stops
+  'scene-23':['#120d1d','#f0edf5'],'scene-24':['#120d1d','#f0edf5'], // the purple light of the train
+  'Chapter 3 —':['#1a1422','#f6f1f6'], // an old memory
+  'Chapter 4 —':['#0e1614','#eef3f0'], // cold carriage
+  'Chapter 5 —':['#080d1f','#edf0f9'], // space
+  'Chapter 6 —':['#0b1a1c','#ebf4f4'], // the city inside the train
+  'Chapter 7 —':['#0c0f13','#eff0f2'], // a world without a sun
+  other:['#12171b','#f3f5f6'] // Voss
+}
+const mood=(group,scene)=>MOOD[scene]||MOOD[Object.keys(MOOD).find(k=>group.startsWith(k))]||MOOD.other
 const css=document.createElement('style')
 css.textContent=`
+@property --bg{syntax:'<color>';inherits:true;initial-value:#0f1416}
+:root{--mute:light-dark(#555d61,#98a3a7);--soft:color-mix(in oklab,var(--bg),var(--ink) 7%);--line:color-mix(in oklab,var(--bg),var(--ink) 14%);transition:--bg 2s ease}
+@media(prefers-reduced-motion:reduce){:root{transition:none}}
 #read .open{position:relative;margin:0 0 44px;height:clamp(420px,76vh,820px);background:#12181b;overflow:hidden;color:#f4efe4}
 #read .open img,#read .open canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 55%}
 #read .open canvas{opacity:0;transition:opacity .6s}#read .open canvas.go{opacity:1}
-#read .open::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(to top,rgba(9,14,17,.82),rgba(9,14,17,.35) 28%,transparent 52%)}
+#read .open::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(to top,var(--shade),color-mix(in srgb,var(--shade) 45%,transparent) 26%,transparent 52%)}
 #read .moment{margin:34px 0}#read .moment::after{display:none}
 #read .open div{position:absolute;z-index:1;left:clamp(20px,4vw,48px);right:20px;bottom:clamp(24px,4vw,44px)}
 #read .open span{display:block;font:600 14px/1.4 Inter,sans-serif;margin-bottom:8px}
@@ -111,6 +128,7 @@ function make(a,group){
   const im=document.createElement('img');im.alt=a.alt;im.loading='lazy';im.style.objectPosition=a.focus.map(x=>x*100+'%').join(' ');im.src=new URL(a.img,base)
   const c=document.createElement('canvas');c.setAttribute('aria-hidden','true')
   f.append(im,c)
+  f.style.setProperty('--shade',mood(group||'',a.scene)[0])
   if(group){const [num,...rest]=group.split(' — '),d=document.createElement('div');d.setAttribute('aria-hidden','true')
   const n=document.createElement('span'),b=document.createElement('b');n.textContent=num;b.textContent=rest.join(' — ');d.append(n,b);f.append(d)}
   if(!calm.matches)live(f,c,a).catch(()=>{}) // Without WebGL the still picture stays.
@@ -156,7 +174,11 @@ function place(){for(const h of read.querySelectorAll('h2.chap')){const g=h.quer
     let e=read.querySelector('[data-r="'+m.scene+'"]')?.nextElementSibling;while(e&&e.tagName!=='H2'&&!m.line.test(e.textContent))e=e.nextElementSibling
     if(e&&e.tagName!=='H2')e.before(m.el??=make(m))}
   fit()}
+let tint='',wait=0
+function paint(){let g='',id='';for(const h of read.querySelectorAll('h2[data-r]')){const p=h.previousElementSibling;if(id&&(p?.matches('.open:not(.moment)')?p:h).getBoundingClientRect().top>innerHeight*.55)break;id=h.dataset.r;g=h.querySelector('small')?.textContent||g}
+  const [d,l]=mood(g,id),c='light-dark('+l+','+d+')';if(id&&c!==tint){tint=c;document.documentElement.style.setProperty('--bg',c)}}
+addEventListener('scroll',()=>{wait||=setTimeout(()=>{wait=0;paint()},150)},{passive:true})
 // The page calls this as it draws each heading, so jumps to a later scene land in the right place.
 window.chapterArt=h=>{if(h.matches('.chap')||MOMENTS.some(m=>!m.el?.isConnected))place()}
-new ResizeObserver(fit).observe(document.body);place()
+new MutationObserver(()=>{place();paint()}).observe(read,{childList:true});new ResizeObserver(fit).observe(document.body);place();paint()
 }
