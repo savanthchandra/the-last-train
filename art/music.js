@@ -23,11 +23,11 @@ const chapter=()=>{let g='';for(const h of read.querySelectorAll('h2.chap')){con
 // Tracks play from memory: Cloudflare Pages does not serve partial files, which Safari needs to stream audio.
 // The first part starts at once, then the full track takes over at the same moment.
 const FIRST=240000
-// Full-screen test only: sounds that play along with the chapter's music. Rain stops dead when time does; the train arrives with its headlights.
+// Full-screen test only: sounds that play along with the chapter's music. Rain dies away as time stops; the train arrives with its headlights.
 const TRY=new URLSearchParams(location.search).has('test'),STAGE='Chapter 2 — Platform 7'
 const past=id=>{const h=read.querySelector('[data-r="'+id+'"]');return !!h&&h.getBoundingClientRect().top<innerHeight*.6}
 const LAYERS=[
-  {file:'rain.mp3',in:2.5,out:b=>b?.frozen?.05:1.5,on:b=>!b?.frozen},
+  {file:'rain.mp3',level:.35,in:2.5,out:()=>2,on:b=>!b?.frozen},
   {file:'hum.mp3',level:1.2,in:1.2,out:()=>past('scene-23')?5:.6,on:b=>(b?b.lights:past('scene-22'))&&!past('scene-23')}
 ]
 function layers(){
@@ -63,7 +63,7 @@ async function start(t,s){
   const buf=await load(t);if(!active(t)||t.src?.full)return
   const fresh=!t.src;play(t,buf,true);if(fresh)fade(t,level(),s)}
 const wanted=()=>{const b=window.storyBeat
-  if(TRY&&chapter()===STAGE&&!past('scene-23'))return b?.frozen&&!b.lights?{file:'',fade:.12}:{file:'chapter-2.mp3',fade:b?.lights?3:FADE,level:b?.lights?.6:LEVEL} // Silence while time stands still; the music returns under the train.
+  if(TRY&&chapter()===STAGE&&!past('scene-23'))return b?.frozen&&!b.lights?{file:'',fade:2}:{file:'chapter-2.mp3',fade:b?.lights?3:FADE,level:b?.lights?.6:LEVEL} // Silence while time stands still; the music returns under the train.
   let p;for(const x of MUSIC[chapter()]||[]){const h=x.from&&read.querySelector('[data-r="'+x.from+'"]');if(!x.from||h&&h.getBoundingClientRect().top<innerHeight*.6)p=x}return p}
 function paint(){b.setAttribute('aria-pressed',want);b.classList.toggle('loading',!!(want&&now&&!tracks[now].src));b.classList.toggle('playing',!!(want&&now&&ctx?.state==='running'&&tracks[now].src))}
 function sync(s){

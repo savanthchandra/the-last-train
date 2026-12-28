@@ -179,7 +179,7 @@ async function live(f,c,a){
     if(w&&h){if(c.width!==w||c.height!==h){c.width=w;c.height=h;g.viewport(0,0,w,h)}
       const t=ms/1000,s=f.getBoundingClientRect().top/innerHeight
       const dt=Math.min(.1,t-prev),go=f.beat;prev=t
-      if(go){k+=((go.lights?1:0)-k)*Math.min(1,dt*1.1);broke=go.smash?Math.min(1,broke+dt*.8):0;fall=go.frozen?Math.max(0,fall-dt*7):1}
+      if(go){k+=((go.lights?1:0)-k)*Math.min(1,dt*1.1);broke=go.smash?Math.min(1,broke+dt*.8):0;fall=go.frozen?Math.max(0,fall-dt*.6):1}
       else{k=Math.max(k,Math.min(1,Math.max(0,(.42-s)/.45)));fall=0}
       if(k>.5)spin+=dt;else if(go&&!go.lights)spin=0
       g.uniform1f(uk,k*k*(3-2*k));g.uniform1f(us,spin%600);g.uniform1f(ub,broke);if(f.beat&&a.pan)g.uniform2f(uc,a.pan[0]+(a.pan[1]-a.pan[0])*k*k*(3-2*k),a.focus[1]);g.uniform1f(uf,fall)
