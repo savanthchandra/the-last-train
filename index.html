@@ -117,6 +117,9 @@ function add(g){const L=live(),c=S[cur],id='s-'+Date.now().toString(36)+Math.ran
 function move(d){const s=S[cur],a=groups().get(s.group),o=a[a.indexOf(s)+d];if(!o)return;[s.order,o.order]=[o.order,s.order];touch(s.id,0);touch(o.id,0);nav();show()}
 // One line of the script, drawn the way it should look.
 function line(l){let m;
+ if(l==='---')return el('hr','');
+ if(l.startsWith('> '))return el('blockquote','',l.slice(2));
+ if(/^Act [IV]+ — /.test(l))return el('p','lab',l);
  if(/^(Time|Location)(:| —)/.test(l))return el('p','slug',l);
  if(/^player (choice|exploration)/i.test(l))return el('p','lab',l);
  if(m=l.match(/^- (.*)/))return el('p','ch',m[1]);
@@ -306,7 +309,7 @@ function read(a){const r=$('read'),from=a.findIndex(s=>s.id===far);r.replaceChil
    if(on)r.append(line(L[j]))}
   // Nothing after an unanswered choice is shown, unless the reader jumped past it from the scene list.
   if(wait&&i>=from)return
-  if(s.id==='scene-72'&&!S['voss-1-scene-1']){const link=el('a','lab','Part I — The Scientist →');link.href='voss/part-1/';r.append(link)}
+  for(const {after,part,label,first} of interludes)if(s.id===after&&!S['voss-'+part+'-scene-'+first]){const link=el('a','lab',label+' →');link.href='voss/part-'+part+'/';r.append(link)}
  }}
 $('again').onclick=()=>{const old=picks,at=cur,was=far;picks={};far='';ls.set('picks',picks);open(live()[0].id,2);say('Your choices were cleared.','Undo',()=>{picks=old;far=was;ls.set('picks',picks);open(at,2)})};
 for(const [i,k] of [['nt','title'],['ng','group'],['nb','body']])$(i).oninput=()=>{const s=S[cur];if(!s)return;s[k]=$(i).value;touch(cur);if(k==='title')document.querySelector('nav [data-id="'+cur+'"]').textContent=s.title||'Untitled';if(k==='body'){count();grow()}};
@@ -337,12 +340,16 @@ function got(q){if(q.metadata.fromCache&&!ready)return;const seen=new Set,was=JS
  if(!S[cur]||S[cur].trash)cur=(S[ls.get('last')]&&!S[ls.get('last')].trash?ls.get('last'):(S['scene-01']&&!S['scene-01'].trash?'scene-01':live()[0]?.id))||'';
  if(first)far=cur;nav();show();if(first){if(cur!==live()[0]?.id&&(ro||mode==='read')){history.scrollRestoration='manual';hold=Date.now()+600;const go=()=>document.querySelector('[data-r="'+cur+'"]')?.scrollIntoView({behavior:'instant'}),y=(go(),scrollY);document.fonts?.ready.then(()=>{if(Math.abs(scrollY-y)<3)go()})}const b=$('nav').querySelector('[aria-current=true]'),n=$('nav');if(b)n.scrollTop=b.offsetTop-n.clientHeight/2}}
 // Read the standalone edition into the main scene list, keeping its own numbering.
-async function loadInterlude(){
- const res=await fetch('voss/part-1/',{signal:AbortSignal.timeout(6000)})
+const interludes=[
+ {after:'scene-72',part:1,label:'Part I — The Scientist',first:1,count:6},
+ {after:'scene-98',part:2,label:'Part II — The Passenger',first:7,count:10}
+]
+async function loadInterlude({part,label,count}){
+ const res=await fetch('voss/part-'+part+'/',{signal:AbortSignal.timeout(6000)})
  if(!res.ok)throw Error(res.status)
  const doc=new DOMParser().parseFromString(await res.text(),'text/html')
  const sections=[...doc.querySelectorAll('article > section')]
- if(sections.length!==6)throw Error('Incomplete Part I')
+ if(sections.length!==count)throw Error('Incomplete '+label)
  return sections.map(section=>{
   const interlude=[...section.children].filter(n=>n.matches('p,hr,blockquote')).map(n=>{
    const speaker=n.querySelector('strong')?.textContent||''
@@ -352,14 +359,16 @@ async function loadInterlude(){
   })
   const body=interlude.map(x=>(x.speaker?x.speaker+': ':'')+x.text).join('\n\n')
   const title=section.querySelector('small').textContent+' — '+section.querySelector('h2').textContent
-  return {id:'voss-1-'+section.id,group:'The Man Who Wanted Tomorrow · Part I — The Scientist',title,body,interlude}
+  return {id:'voss-'+part+'-'+section.id,group:'The Man Who Wanted Tomorrow · '+label,title,body,interlude}
  })
 }
 async function local(){
- const [r,part]=await Promise.all([fetch('scenes.json',{cache:'no-cache'}),loadInterlude().catch(()=>[])])
+ const [r,...parts]=await Promise.all([fetch('scenes.json',{cache:'no-cache'}),...interludes.map(cfg=>loadInterlude(cfg).catch(()=>[]))])
  if(!r.ok)throw Error(r.status)
- const all=await r.json(),at=all.findIndex(s=>s.id==='scene-72')
- if(at>=0){
+ const all=await r.json()
+ for(const [index,part] of parts.entries()){
+  const at=all.findIndex(s=>s.id===interludes[index].after)
+  if(at<0)continue
   const start=all[at].order,step=((all[at+1]?.order??start+1)-start)/(part.length+1)
   part.forEach((scene,i)=>scene.order=start+step*(i+1))
   all.splice(at+1,0,...part)
