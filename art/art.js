@@ -5,6 +5,9 @@
 const base=new URL('.',document.currentScript.src)
 let jump=new URLSearchParams(location.search).has('test')&&window.startAt // A test link opens at its scene even for someone who hasn't read that far.
 const px=(x,y)=>`vec2(${(x/1536).toFixed(5)},${(y/1024).toFixed(5)})`
+// Turning blades inside a painted ceiling fan.
+const FAN=`float fan(vec2 q,vec2 c,vec2 r){vec2 p=(q-c)/r;float l=length(p);return smoothstep(1.,.85,l)*smoothstep(.16,.32,l)*sin(atan(p.y,p.x)*3.-t*8.);}
+`
 const ART={
   'Chapter 1 — An Ordinary Summer':{img:'chapter-1.webp',depth:'chapter-1-depth.png',w:1536,h:1024,focus:[.5,.55],rest:.34,
     alt:'A sunlit bedroom in late morning. Someone is asleep, hidden under a blue blanket.',
@@ -77,7 +80,22 @@ vec3 light(vec3 c,vec2 q){
  float beat=.5+.5*sin(t*1.5);vec2 r=(q-${px(1346,543)})*asp;
  c+=vec3(1.,.07,.05)*beat*(.3*smoothstep(.028,0.,length(r))+.16*smoothstep(.12,0.,length(r))*smoothstep(.12,0.,length(r)));
  float red=smoothstep(.12,.4,c.r-c.b)*smoothstep(.72,.75,q.y)*smoothstep(.83,.85,q.x);
- return c*(1.+red*.35*(beat*2.-1.));}`}
+ return c*(1.+red*.35*(beat*2.-1.));}`},
+  'Chapter 4 — No Way Back':{img:'chapter-4.webp',depth:'chapter-4-depth.png',w:1536,h:1024,focus:[.506,.5],rest:.1,
+    alt:'An ordinary train carriage at night: blue seats, luggage racks and ceiling fans. Harry, Maya and Ryan stand with their backs to us at the locked door at the far end. The windows are completely black.',
+    // The carriage rocks, the fans turn and the lights falter now and then. The windows never change.
+    fx:`vec2 move(vec2 q){q+=vec2(.0009*sin(t*1.3),.0011*sin(t*2.6)+.0005*sin(t*7.1));
+ vec2 h=box(q,${px(1272,335)},${px(1346,496)},.012);q.x+=h.x*h.y*(q.y-.33)*.055*sin(t*1.9);return q;}
+FANfloat tube(vec2 q,vec2 at,float r){return smoothstep(r,0.,length((q-at)*asp));}
+vec3 light(vec3 c,vec2 q){
+ float f=fan(q,${px(585,92)},${px(84,38)})+fan(q,${px(1035,94)},${px(86,41)})+fan(q,${px(633,233)},${px(54,24)})+fan(q,${px(938,232)},${px(54,24)})
+  +fan(q,${px(667,310)},${px(38,15)})+fan(q,${px(891,311)},${px(38,15)})+fan(q,${px(691,355)},${px(27,11)})+fan(q,${px(863,354)},${px(27,11)});
+ c*=1.+.3*f;
+ float cyc=fract(t/12.),n=hash(vec2(floor(t*5.),3.)),dip=step(.88,cyc)*step(.5,n),far=step(.45,hash(vec2(floor(t*2.5),8.)));
+ c+=vec3(.75,1.,.88)*(.07*tube(q,${px(780,107)},.3)+.05*tube(q,${px(778,219)},.2))*(1.+.12*sin(t*9.)*sin(t*2.3));
+ c*=1.-.35*far*tube(q,${px(775,350)},.17);
+ c*=1.-dip*.42;
+ float red=smoothstep(.2,.45,c.r-c.g)*step(.8,q.x);return c*(1.+red*.25*sin(t*1.5));}`.replace('FAN',FAN)}
 }
 // Pictures inside a scene, placed just before the line that matches `line`.
 // freeze, lights and smash are the lines where each change happens, counting from 0 (lights: the last line if left out). They drive fall 1→0, k 0→1 and broke 0→1.
@@ -154,7 +172,48 @@ vec3 light(vec3 c,vec2 q){
  o+=c*vec3(1.,.82,.66)*(1.-hall)*broke*all*.45*smoothstep(.47,.56,q.y);
  o+=mix(vec3(lum),c,.45)*vec3(1.,.8,.55)*pillar*all*(.16+.5*smoothstep(P(1080.,0.).x,P(1168.,0.).x,q.x))+vec3(.8,.62,.4)*cutS*all*.35;
  vec2 r=(q-P(1346.,543.))*asp;float beat=.5+.5*sin(t*1.5);
- return o+vec3(1.,.07,.05)*beat*fall*(.3*smoothstep(.028,0.,length(r))+.16*smoothstep(.12,0.,length(r))*smoothstep(.12,0.,length(r)));}`}
+ return o+vec3(1.,.07,.05)*beat*fall*(.3*smoothstep(.028,0.,length(r))+.16*smoothstep(.12,0.,length(r))*smoothstep(.12,0.,length(r)));}`},
+  {scene:'scene-31',line:/everything turns white/i,from:/lights flicker so fast/i,act:.62,freeze:1,lights:2,smash:7,white:11,out:1, // The clock turns from line 2, the floor stretches on 7, the platform doubles on 9.
+    img:'chapter-3-lost.webp',later:'chapter-2.webp',depth:'chapter-3-lost-depth.png',w:1536,h:1024,focus:[.5,.5],path:[[-1,.36],[4,.78],[7,.44],[9,.2],[10,.44]],rest:.2, // path: on a narrow screen, where to look from each line on. later: the station as it is seven years on.
+    alt:'The closed platform at midnight, seven years ago. Hermione stands in the open door of a dark train, purple light behind her, reaching back. Harry runs towards her with his arm out. Raindrops hang still in the air.',
+    fx:`#define CLOCK ${px(422,173)}
+vec2 move(vec2 q){float e=broke*broke*(3.-2.*broke),D=.105*e+.02*e*sin(t*.5);q.x-=D*smoothstep(.47,.75+D,q.x);
+ q.x+=smoothstep(.55,.62,q.y)*.0005*sin(q.y*190.+t*1.7)*sin(q.y*61.-t*1.1);return q;}
+float drop(vec2 p,float n,float sp,float len){p.x+=p.y*.07;p*=vec2(n,n*len);float col=floor(p.x);p.y-=t*sp+hash(vec2(col,7.))*50.;
+ float h=hash(vec2(col,floor(p.y)));vec2 f=fract(p);
+ return step(.5,h)*smoothstep(.075,0.,abs(f.x-.5+.5*(h-.75)))*smoothstep(0.,.55,f.y)*smoothstep(1.,.72,f.y);}
+float hand(vec2 p,float a,float len,float w){vec2 d=vec2(sin(a),-cos(a));float h=clamp(dot(p,d),-.008,len);return smoothstep(w+.0012,w,length(p-d*h));}
+vec3 light(vec3 c,vec2 q){
+ vec2 p=(q-CLOCK)*asp;float r=length(p);
+ if(r<.075&&abs(p.x)<.0095&&p.y<.012&&p.y>-.056)c=texture2D(img,CLOCK+vec2(p.x+(p.x<0.?-.02:.02),p.y)/asp).rgb;
+ if(r<.066){float a=-spin*spin*.35/(1.+spin*.12);vec3 ink=vec3(.07,.06,.07);
+  c=mix(c,ink,hand(p,a,.056,.0019));c=mix(c,ink,hand(p,a/12.,.038,.003));c=mix(c,ink,smoothstep(.0065,.005,r));}
+ float violet=smoothstep(.05,.22,min(c.r,c.b)-c.g),quick=1.-smoothstep(.2,1.2,at);
+ c*=1.+violet*(.14*sin(t*1.7)+.05*sin(t*4.3)-quick*.55*smoothstep(-.1,.5,sin(t*13.)));
+ vec2 door=(q-${px(1250,430)})*asp;c+=vec3(.62,.3,.85)*.11*smoothstep(.34,0.,length(door*vec2(1.,.75)))*(1.+.3*sin(t*1.7));
+ float open=smoothstep(0.,.03,q.x-(.54-.5*q.y))*smoothstep(0.,.03,.43-(q.x-.417)*.72-q.y);vec2 u=q*asp+look;
+ c+=vec3(.66,.66,.95)*(.5*drop(u+.3,95.,3.6,.09)+.75*drop(u,58.,4.2,.075)+drop(u+.7,30.,4.8,.06))*open*.3*fall;
+ float twice=smoothstep(8.4,9.1,at)*(1.-smoothstep(10.2,10.8,at));
+ vec2 g=(q-${px(205,800)})*.74+${px(655,545)};vec3 now=texture2D(later,g+vec2(.0015*sin(t*3.),0.)).rgb;
+ c=mix(c,max(c*.55,now*1.15),twice*(.62+.1*sin(t*5.))*smoothstep(.98,.5,q.x));
+ c*=1.-.97*smoothstep(.25,.5,at)*(1.-smoothstep(.55,.95,at)); // He shuts his eyes.
+ float bolt=smoothstep(9.45,9.7,at)*(1.-smoothstep(9.75,10.3,at));c+=vec3(.55,.55,.75)*bolt*(.35+.6*smoothstep(.5,.0,q.y));
+ float s=length((q-${px(514,449)})*asp);c+=vec3(1.,.08,.06)*(.5+.5*sin(t*1.5))*.3*smoothstep(.03,0.,s);
+ return mix(c,vec3(.985,.975,1.),smoothstep(10.3,11.,at));}`},
+  {scene:'scene-45',line:/^cut to black/i,from:/through the glass, we can still see/i,mute:/^cut to black/i,out:1,act:.65,freeze:3,lights:1,smash:9, // mute: a direction the picture carries out, so its words are not shown.
+    img:'chapter-4-locked.webp',depth:'chapter-4-locked-depth.png',w:1536,h:1024,focus:[.53,.5],rest:.3,
+    alt:'Seen over the shoulders of Ryan, Maya and Harry: the carriage they have just left, through the window of a locked door. Maya presses her palm to the glass. Her phone glows on an empty blue seat.',
+    fx:`vec2 move(vec2 q){float hit=smoothstep(2.35,2.5,at)*(1.-smoothstep(2.5,3.,at));
+ q+=vec2(.0035,.006)*hit*sin(t*42.);
+ q.y+=(.0013*sin(t*2.6)+.0005*sin(t*7.1))*(1.-smoothstep(.22,.32,texture2D(dep,q).r));
+ vec2 h=box(q,${px(832,262)},${px(876,378)},.01);q.x+=h.x*h.y*(q.y-.26)*.05*sin(t*1.9);return q;}
+FANvec3 light(vec3 c,vec2 q){
+ c*=1.+.3*(fan(q,${px(376,93)},${px(64,25)})+fan(q,${px(687,99)},${px(59,24)})+fan(q,${px(406,171)},${px(41,16)})+fan(q,${px(639,175)},${px(41,15)})+fan(q,${px(426,220)},${px(30,11)})+fan(q,${px(602,221)},${px(29,11)}));
+ float cyc=fract(t/9.),dip=step(.86,cyc)*step(.5,hash(vec2(floor(t*5.),3.)));c*=1.-dip*.35;
+ vec2 d=(q-${px(916,672)})*asp;float l=length(d*vec2(.8,1.)),pulse=.8+.2*sin(t*2.2),lit=.35+.65*k;
+ vec3 glow=vec3(.5,.75,1.)*pulse*lit*(.3*smoothstep(.09,0.,l)+.13*smoothstep(.24,0.,l));
+ vec3 o=c*mix(1.,.72,k*smoothstep(.12,.4,l))+glow;
+ return o*(1.-smoothstep(0.,.35,broke))+(c*smoothstep(.05,.02,l)+glow)*smoothstep(0.,.35,broke)*(1.-smoothstep(.6,1.,broke));}`.replace('FAN',FAN)}
 ]
 // The page fades to these behind the text: [dark theme, light theme]. A scene can override its chapter.
 const MOOD={
@@ -187,6 +246,7 @@ css.textContent=`
 #read .stage .beats{inset:auto 0 clamp(64px,13vh,130px);left:0;right:0;height:5em;font-size:clamp(24px,2.7vw,38px)}
 #read .stage .beats p{position:absolute;inset:auto 0 0;margin:0 auto;width:min(24em,86vw);text-align:center;font:400 1em/1.35 var(--serif);text-wrap:balance;text-shadow:0 1px 18px #000a;opacity:0;translate:0 14px;transition:opacity .7s,translate .9s}
 #read .stage .beats b{position:static;display:block;font:600 14px/1.4 Inter,sans-serif;letter-spacing:0;margin-bottom:6px;opacity:.75}
+#read .stage .white::after{opacity:0}#read .stage .white .beats p{color:#1c1726;text-shadow:none}
 #read .stage .beats p.on{opacity:1;translate:0 0;transition-delay:.35s}
 .film .bar{transition:opacity .6s}.film.cinema:not(.peek) .bar:not(:focus-within){opacity:0;pointer-events:none}
 .film #list-btn{display:block}
@@ -203,7 +263,7 @@ css.textContent=`
 document.head.append(css)
 const calm=matchMedia('(prefers-reduced-motion:reduce)')
 const VS='attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;v.y=1.-v.y;gl_Position=vec4(p,0.,1.);}'
-const FS=fx=>`precision highp float;varying vec2 v;uniform sampler2D img,dep,later;uniform vec2 view,size,focus,look;uniform float t,rest,k,spin,broke,fall;
+const FS=fx=>`precision highp float;varying vec2 v;uniform sampler2D img,dep,later;uniform vec2 view,size,focus,look;uniform float t,rest,k,spin,broke,fall,at;
 #define asp vec2(size.x/size.y,1.)
 float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 vec2 box(vec2 q,vec2 a,vec2 b,float e){return smoothstep(a,a+e,q)*(1.-smoothstep(b-e,b,q));}
@@ -239,7 +299,7 @@ async function live(f,c,a){
   ;pics.forEach((x,i)=>{g.activeTexture(g.TEXTURE0+i);g.bindTexture(g.TEXTURE_2D,g.createTexture());g.texImage2D(g.TEXTURE_2D,0,g.RGB,g.RGB,g.UNSIGNED_BYTE,x)
     for(const [k,v] of [[g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE],[g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE],[g.TEXTURE_MIN_FILTER,g.LINEAR],[g.TEXTURE_MAG_FILTER,g.LINEAR]])g.texParameteri(g.TEXTURE_2D,k,v)})
   g.uniform1i(U('img'),0);g.uniform1i(U('dep'),1);g.uniform1i(U('later'),2);g.uniform2f(U('size'),a.w,a.h);g.uniform2f(U('focus'),...a.focus);g.uniform1f(U('rest'),a.rest)
-  const uv=U('view'),ul=U('look'),ut=U('t'),uk=U('k'),us=U('spin'),ub=U('broke'),uf=U('fall'),uc=U('focus');let k=0,spin=0,prev=0,broke=0,fall=1,mx=0,my=0,x=0,y=0,on=false,id=0,lost=false
+  const uv=U('view'),ul=U('look'),ut=U('t'),uk=U('k'),us=U('spin'),ub=U('broke'),uf=U('fall'),ua=U('at'),uc=U('focus');let k=0,spin=0,at=-1,gx=a.path?.[0][1],prev=0,broke=0,fall=1,mx=0,my=0,x=0,y=0,on=false,id=0,lost=false
   addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){mx=e.clientX/innerWidth*2-1;my=e.clientY/innerHeight*2-1}},{passive:true})
   const draw=ms=>{id=0;if(!on||lost)return
     const r=Math.min(devicePixelRatio||1,1.75),w=Math.round(f.clientWidth*r),h=Math.round(f.clientHeight*r)
@@ -248,8 +308,10 @@ async function live(f,c,a){
       const dt=Math.min(.1,t-prev),go=f.beat;prev=t
       if(go){k+=((go.lights?1:0)-k)*Math.min(1,dt*1.1);broke=go.smash?Math.min(1,broke+dt*.8):0;fall=go.frozen?Math.max(0,fall-dt*.6):1}
       else{k=Math.max(k,Math.min(1,Math.max(0,(.42-s)/.45)));fall=0}
+      const line=go?.line??-1,gap=line-at;at+=Math.sign(gap)*Math.min(Math.abs(gap),dt*Math.max(1.5,Math.abs(gap)*2)) // Glides from line to line.
+      if(a.path){const to=(a.path.filter(p=>p[0]<=line).pop()||a.path[0])[1];gx+=(to-gx)*Math.min(1,dt*1.3);g.uniform2f(uc,gx,a.focus[1])}
       if(k>.5)spin+=dt;else if(go&&!go.lights)spin=0
-      g.uniform1f(uk,k*k*(3-2*k));g.uniform1f(us,spin%600);g.uniform1f(ub,broke);if(f.beat&&a.pan)g.uniform2f(uc,a.pan[0]+(a.pan[1]-a.pan[0])*k*k*(3-2*k),a.focus[1]);g.uniform1f(uf,fall)
+      g.uniform1f(uk,k*k*(3-2*k));g.uniform1f(us,spin%600);g.uniform1f(ub,broke);if(f.beat&&a.pan)g.uniform2f(uc,a.pan[0]+(a.pan[1]-a.pan[0])*k*k*(3-2*k),a.focus[1]);g.uniform1f(uf,fall);g.uniform1f(ua,at)
       x+=(mx-x)*.05;y+=(my-y)*.05
       g.uniform2f(uv,w,h);g.uniform2f(ul,x*.022+Math.sin(t*.22)*.009,y*.012+Math.max(-1,Math.min(1,s))*.03);g.uniform1f(ut,t%3600);g.drawArrays(g.TRIANGLES,0,3);c.classList.add('go')}
     id=requestAnimationFrame(draw)}
@@ -273,19 +335,23 @@ function place(){for(const h of read.querySelectorAll('h2.chap')){const g=h.quer
     if(e&&e.tagName!=='H2'){m.el??=make(m);if(!calm.matches)stage(m,e);else e.before(m.el)}}
   fit()}
 // Full screen: the picture stays still while the scene's own lines appear over it, one per stretch of scrolling.
+// out: the scene ends on an empty screen, so that holds for a moment, then fades into the page as the next scene comes up over it.
 const ACT=.8 // How many screens of scrolling each line gets, unless the moment sets its own act.
 function stage(m,last){
   const lines=[last];while(!m.from.test(lines[0].textContent)){const p=lines[0].previousElementSibling;if(!p||p.tagName==='H2')break;lines.unshift(p)}
   const box=document.createElement('div'),text=document.createElement('div');box.className='stage';text.className='beats'
-  box.style.height=((lines.length+1.6)*(m.act||ACT)+1)*100+'svh';lines[0].before(box);text.append(...lines)
+  const each=m.act||ACT;box.style.height=(m.out?(lines.length-1)*each+2.4:(lines.length+1.6)*each+1)*100+'svh';if(m.out)box.style.marginBottom='-80svh';lines[0].before(box);text.append(...lines)
   m.el.querySelector('.beats')?.remove();m.el.append(text);box.append(m.el);m.box=box;m.lines=lines;m.now=-2;m.el.beat={};setTimeout(act)} // Once the page has finished drawing and scrolling to its place.
 let pinned=false
 window.storyBeats={} // Where the reader is in each staged scene, for the music.
 function act(){let inside=false;for(const m of MOMENTS){if(!m.box?.isConnected)continue
   const r=m.box.getBoundingClientRect(),i=r.top>0?-1:Math.floor(-r.top/innerHeight/(m.act||ACT)),n=m.lines.length
-  inside||=r.top<=0&&r.bottom>=innerHeight-1
+  const gone=m.out?Math.max(0,Math.min(1,(-r.top/innerHeight-(n-1)*(m.act||ACT)-.4)/.25)):0
+  if(m.out){m.el.style.opacity=1-gone;m.box.style.pointerEvents=gone?'none':''}
+  inside||=r.top<=0&&r.bottom>=innerHeight-1&&gone<.5
   if(i===m.now)continue;m.now=i
-  m.lines.forEach((p,j)=>p.classList.toggle('on',j===Math.max(0,Math.min(i,n-1))&&i<n+1))
+  m.lines.forEach((p,j)=>p.classList.toggle('on',j===Math.max(0,Math.min(i,n-1))&&i<n+1&&!m.mute?.test(p.textContent)))
+  m.el.classList.toggle('white',i>=(m.white??1/0))
   m.el.beat=storyBeats[m.scene]={line:i,frozen:i>=m.freeze,smash:i>=m.smash,lights:i>=(m.lights??n-1)};dispatchEvent(new Event('storybeat'))}
   if(inside!==pinned){pinned=inside;document.body.classList.toggle('cinema',inside)}}
 document.body.classList.add('film');addEventListener('scroll',act,{passive:true});addEventListener('resize',act)
