@@ -411,7 +411,7 @@ const mood=(group,scene)=>MOOD[scene]||MOOD[Object.keys(MOOD).find(k=>group.star
 const css=document.createElement('style')
 css.textContent=`
 @property --bg{syntax:'<color>';inherits:true;initial-value:#0f1416}
-:root{--mute:light-dark(#555d61,#98a3a7);--soft:color-mix(in oklab,var(--bg),var(--ink) 7%);--line:color-mix(in oklab,var(--bg),var(--ink) 14%);transition:--bg 2s ease}
+:root{--mute:light-dark(#555d61,#98a3a7);--soft:color-mix(in oklab,var(--bg),var(--ink) 7%);--line:color-mix(in oklab,var(--bg),var(--ink) 14%);transition:--bg 5s ease}
 @media(prefers-reduced-motion:reduce){:root{transition:none}}
 #read .open{position:relative;margin:0 0 44px;height:clamp(420px,76vh,820px);background:#12181b;overflow:hidden;color:#f4efe4}
 #read .open img,#read .open canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 55%}
@@ -545,7 +545,7 @@ addEventListener('click',e=>{if(e.target.closest('.stage'))show()
   const n=document.getElementById('nav');if(n.classList.contains('open')&&!e.target.closest('#nav,#list-btn')){n.classList.remove('open');document.getElementById('list-btn').setAttribute('aria-expanded',false)}})
 function land(){if(jump&&read.querySelector('h2[data-r]')){const id=jump;jump='';setTimeout(()=>document.querySelector('#nav [data-id="'+CSS.escape(id)+'"]')?.click(),60)}}
 let tint='',wait=0
-function paint(){let g='',id='';for(const h of read.querySelectorAll('h2[data-r]')){const p=h.previousElementSibling;if(id&&(p?.matches('.open:not(.moment)')?p:h).getBoundingClientRect().top>innerHeight*.55)break;id=h.dataset.r;g=h.querySelector('small')?.textContent||g}
+function paint(){let g='',id='';for(const h of read.querySelectorAll('h2[data-r]')){const p=h.previousElementSibling;if(id&&(p?.matches('.open:not(.moment)')?p:h).getBoundingClientRect().top>innerHeight*.36)break;id=h.dataset.r;g=h.querySelector('small')?.textContent||g}
   const [d,l]=mood(g,id),c='light-dark('+l+','+d+')';if(id&&c!==tint){tint=c;document.documentElement.style.setProperty('--bg',c)}}
 addEventListener('scroll',()=>{wait||=setTimeout(()=>{wait=0;paint()},150)},{passive:true})
 // The page calls this as it draws each heading, so jumps to a later scene land in the right place.

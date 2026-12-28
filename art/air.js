@@ -5,24 +5,24 @@ const read=document.getElementById('read'),calm=matchMedia('(prefers-reduced-mot
 // rain; still: time has stopped; dark: the lights are out; sun; dust; warm: lamps above; cold: a pale ceiling light; blue: the glow of Earth from below;
 // gold: the train's headlights; violet: the light inside it; red; pass: lights sliding by, white if white; stars; slide: the stars turn sideways;
 // float: the lanterns of the floating city; aurora; ember: the lights of Noxara far below; mist; pulse: a slow heartbeat at the edges.
-// A line's effect starts when it is 60% of the way down the screen, or higher up if a third value says so.
+// A line's effect starts when the reader gets to it: READ is how far down the screen people read. A smaller third value starts it later, after they have read it.
 // Once, as the line is reached: flash is one soft flash of lightning, dip one dip of the lights.
 const REST={rain:0,still:0,dark:0,sun:0,dust:0,warm:0,cold:0,blue:0,gold:0,violet:0,red:0,pass:0,white:0,stars:0,slide:0,float:0,aurora:0,ember:0,mist:0,pulse:0}
 const OLD={rain:.7,warm:.5}, CITY={float:1,warm:.35}, QUIET={float:.35,dark:.3}, BAD={pulse:1,cold:.35,dark:.45}
 const AIR={
   // Chapter 1: late morning sun, then the evening the rain comes.
   '01':{sun:1,dust:1},'02':{sun:.9,dust:.9},'03':{sun:.9,dust:.7},
-  '04':{sun:.7,dust:1,on:[[/background sounds gradually fade/i,{sun:.2}],[/flash of a rainy/i,{sun:0,rain:.7,flash:1}],[/thumb across the bracelet/i,{sun:.15,rain:.3},.42],[/^phone notification/i,{sun:.7,rain:0}]]},
+  '04':{sun:.7,dust:1,on:[[/background sounds gradually fade/i,{sun:.2}],[/flash of a rainy/i,{sun:0,rain:.7,flash:1}],[/thumb across the bracelet/i,{sun:.15,rain:.3},.24],[/^phone notification/i,{sun:.7,rain:0}]]},
   '05':{sun:.6,dust:.6},
-  '06':{sun:.55,dust:.5,on:[[/television becomes distant/i,{sun:.15}],[/i can hear rain/i,{sun:0,rain:.6}],[/pressure cooker/i,{sun:.55,rain:0},.3]]},
+  '06':{sun:.55,dust:.5,on:[[/television becomes distant/i,{sun:.15}],[/i can hear rain/i,{sun:0,rain:.6}],[/pressure cooker/i,{sun:.55,rain:0},.14]]},
   '07':{sun:.8,dust:.3},'08':{sun:.55,dust:.3},'09':{warm:.45,dust:.2,dark:.15},
   '10':{warm:.3,dark:.3,on:[[/rumble of thunder/i,{warm:.1,flash:1}],[/dark clouds/i,{warm:0,dark:.5}]]},
   '11':{dark:.3,on:[[/the rain begins/i,{rain:.7}],[/flash of lightning/i,{flash:1}]]},
-  '12':{rain:.7,dark:.25,on:[[/child.s laughter/i,{rain:.45,dark:.45}],[/^maya.*you okay/i,{rain:.8,dark:.25},.35],[/fade to black/i,{rain:0,dark:1}]]},
+  '12':{rain:.7,dark:.25,on:[[/child.s laughter/i,{rain:.45,dark:.45}],[/^maya.*you okay/i,{rain:.8,dark:.25},.18],[/fade to black/i,{rain:0,dark:1}]]},
   // Chapter 2: the platform, and the minute time stops.
   '13':{rain:.3},'14':{rain:.35},'15':{rain:.4},'16':{rain:.45},'17':{rain:.5},'18':{rain:.8},
   '19':{rain:.85,on:[[/^once\.$/i,{dip:1}],[/^twice\.$/i,{dip:2}]]},
-  '20':{rain:1,on:[[/flash of lightning/i,{flash:1}],[/electricity goes out/i,{dark:1}],[/emergency lights come on/i,{dark:.45},.4]]},
+  '20':{rain:1,on:[[/flash of lightning/i,{flash:1}],[/electricity goes out/i,{dark:1}],[/emergency lights come on/i,{dark:.45},.2]]},
   '21':{rain:1,dark:.45},
   '22':{rain:1,dark:.45,still:1,on:[[/golden headlights/i,{gold:.6}],[/slowly enters/i,{gold:1}],[/dim purple lights/i,{gold:.35,violet:.6}],[/doors slide open/i,{gold:.1,violet:1}]]},
   '23':{rain:1,dark:.3,still:1,violet:1,on:[[/^i step inside/i,{rain:0,still:0}]]},
@@ -72,21 +72,26 @@ const AIR={
 }
 let want={...REST},show=0,mark=''
 // spark: 1 is one soft flash of lightning, -1 one dip of the lights. Each fades by itself.
-let spark=0,frame=0,c,g,w=0,h=0,r=1,prev=0,shift=0,seen=scrollY
+let spark=0,blink=0,hurry=2,frame=0,c,g,w=0,h=0,r=1,prev=0,shift=0,seen=scrollY
+const READ=.36
 function look(){
-  let head=null;for(const x of read.querySelectorAll('h2[data-r]')){const p=x.previousElementSibling;if(head&&(p?.matches('.open:not(.moment)')?p:x).getBoundingClientRect().top>innerHeight*.6)break;head=x}
+  // At the very end of the page the last lines can't rise that far, so the reading place comes down to them.
+  const H=innerHeight,low=Math.max(0,H*(1-READ)-Math.max(0,document.documentElement.scrollHeight-scrollY-H))
+  // Lines shown over a full-screen picture count once they have been shown.
+  const reached=(p,at=READ)=>{const b=p.closest('.stage .beats');return b?[...b.children].indexOf(p)<=(window.storyBeats?.[head.dataset.r]?.line??-1):p.getBoundingClientRect().top<=H*at+low}
+  let head=null;for(const x of read.querySelectorAll('h2[data-r]')){const p=x.previousElementSibling;if(head&&(p?.matches('.open:not(.moment)')?p:x).getBoundingClientRect().top>H*READ+low)break;head=x}
   const id=head?.dataset.r||'',air=id.startsWith('scene-')&&AIR[id.slice(6)];show=air?1:0
   want={...REST};let dip=0,flash=0
   if(air){const {on=[],...base}=air;Object.assign(want,base)
     if(on.length)for(let e=head.nextElementSibling;e&&!(e.tagName==='H2'&&e.dataset.r);e=e.nextElementSibling)for(const p of e.matches('p')?[e]:e.querySelectorAll('p')){
-      const c=on.find(c=>c[0].test(p.textContent.trim()));if(!c||p.getBoundingClientRect().top>innerHeight*(c[2]||.6))continue
+      const c=on.find(c=>c[0].test(p.textContent.trim()));if(!c||!reached(p,c[2]))continue
       const {dip:d,flash:f,...set}=c[1];Object.assign(want,set);dip=d||dip;flash=f||flash}
     if(id==='scene-21'&&window.storyBeats?.[id]?.frozen)want.still=1}
   const next=id+':'+dip+':'+flash
-  if(next!==mark){const [a,d,f]=mark.split(':');if(a===id){if(dip>+d)spark=-1;if(flash>+f)spark=1}mark=next} // Only as the reader reaches the line, not on a jump.
+  if(next!==mark){const [a,d,f]=mark.split(':');if(a===id){if(dip>+d)blink=-1.2;if(flash>+f)blink=1.2}mark=next} // Only as the reader reaches the line, not on a jump.
   if(show&&!frame)start()
 }
-const now={...REST,on:0},R=Math.random,make=(n,f)=>Array.from({length:n},(_,i)=>({x:R(),y:R(),z:.35+.65*R()**1.6,n:i/n,s:R()*6.3,...f?.(i)}))
+const now={...REST,on:0},soft={...REST},R=Math.random,make=(n,f)=>Array.from({length:n},(_,i)=>({x:R(),y:R(),z:.35+.65*R()**1.6,n:i/n,s:R()*6.3,...f?.(i)}))
 const drops=make(170),motes=make(60),stars=make(170),lanterns=make(46),embers=make(150),lamps=make(7,i=>({x:i/7+R()*.08,y:.12+.6*R(),z:.5+.5*R()}))
 function start(){
   if(!c){c=document.createElement('canvas');c.id='air';c.setAttribute('aria-hidden','true');c.style.cssText='position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none';document.body.prepend(c);const css=document.createElement('style');css.textContent='.bar{background:color-mix(in srgb,var(--bg),#000004 var(--dim,0%))}';document.head.append(css);g=c.getContext('2d')}
@@ -98,9 +103,11 @@ const wrap=v=>v-Math.floor(v)
 function draw(ms){
   const dt=Math.min(.05,(ms-prev)/1000),t=ms/1000;prev=ms
   now.on+=(show-now.on)*Math.min(1,dt*1.6)
-  for(const k in REST){const v=want[k];now[k]+=(v-now[k])*Math.min(1,dt*(k==='still'?2.2:k==='dark'&&v>now[k]?(v>.9?6:2):1.3));if(Math.abs(v-now[k])<.002)now[k]=v}
-  spark*=Math.exp(-dt*(spark<0?3.2:2.6));if(Math.abs(spark)<.01)spark=0
-  shift+=scrollY-seen;if(Math.abs(scrollY-seen)>innerHeight)shift=0;seen=scrollY
+  for(const k in REST){const v=want[k];// Twice eased, so a change starts gently and takes about five seconds; a sudden darkness takes two. After a jump to another scene it is quicker.
+    const f=Math.min(1,dt*(k==='still'?1.5:k==='dark'&&v>now[k]?(v>.9?1.9:1.1):.8)*(hurry>0?3:1));soft[k]+=(v-soft[k])*f;now[k]+=(soft[k]-now[k])*f;if(Math.abs(v-now[k])+Math.abs(v-soft[k])<.003)now[k]=soft[k]=v}
+  hurry-=dt
+  blink*=Math.exp(-dt*1.5);if(Math.abs(blink)<.01)blink=0;spark+=(blink-spark)*Math.min(1,dt*6)
+  shift+=scrollY-seen;if(Math.abs(scrollY-seen)>innerHeight){shift=0;hurry=1.5};seen=scrollY
   if(!show&&now.on<.01){g.clearRect(0,0,w,h);shade(0);frame=0;return}
   frame=requestAnimationFrame(draw)
   if(document.body.classList.contains('cinema')){shift=0;return} // A full-screen picture covers the page.
