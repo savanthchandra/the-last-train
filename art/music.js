@@ -52,6 +52,15 @@ function load(t){return t.buf??=(async()=>{
     if(n>=next){while(next<=n)next*=2;decode(all()).then(x=>{if(!whole){t.ready=x;t.part?.(x)}},()=>{})}}
   const x=await decode(all());whole=true;t.ready=null;return x})().catch(e=>{t.buf=null;throw e})}
 function fade(t,to,s){const p=t.g.gain,n=ctx.currentTime;p.cancelScheduledValues(n);p.setValueAtTime(p.value,n);p.linearRampToValueAtTime(to,n+s)}
+const OPEN=18000,DEEP=650 // Hz let through: everything, or only the low, muffled part.
+function dive(t,under,s){t.under=!!under;if(!t.f)return;const p=t.f.frequency,n=ctx.currentTime;p.cancelScheduledValues(n);p.setValueAtTime(p.value,n);p.exponentialRampToValueAtTime(under?DEEP:OPEN,n+s)}
+// The drop breaking against his fingertip: a small glass note and a scatter of droplets.
+function ting(){
+  const n=ctx.currentTime+.02,out=ctx.createGain();out.gain.value=.1;out.connect(ctx.destination)
+  for(const [hz,at,vol,len] of [[2093,0,1,2.2],[4435,0,.45,1.3],[6720,0,.2,.6],[3136,.09,.3,1.1],[3951,.17,.22,.9],[2637,.28,.18,1],[4699,.41,.12,.7]]){
+    const o=ctx.createOscillator(),g=ctx.createGain(),t=n+at;o.frequency.value=hz;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+len)
+    o.connect(g).connect(out);o.start(t);o.stop(t+len+.05)}
+  setTimeout(()=>out.disconnect(),3000)}
 function play(t,buf,full){
   const n=ctx.currentTime+.03,s=ctx.createBufferSource(),g=ctx.createGain(),old=t.src
   s.buffer=buf;s.loop=full;s.full=full;s.g=g;s.connect(g).connect(t.g)
@@ -60,7 +69,7 @@ function play(t,buf,full){
   s.start(n,t.at);t.src=s;t.since=n}
 function halt(t){if(!t.src)return;t.at+=ctx.currentTime-t.since;const d=t.src.buffer.duration;t.at=t.src.full?t.at%d:Math.min(t.at,d);t.src.stop();t.src=null;if(!active(t))t.buf=t.ready=null} // Frees the memory; the browser cache keeps the file.
 async function start(t,s){
-  if(!t.g){t.g=ctx.createGain();t.g.gain.value=0;t.g.connect(ctx.destination)}
+  if(!t.g){t.g=ctx.createGain();t.g.gain.value=0;t.f=ctx.createBiquadFilter();t.f.type='lowpass';t.f.Q.value=.5;t.f.frequency.value=t.under?DEEP:OPEN;t.g.connect(t.f).connect(ctx.destination)}
   const level=()=>t.level??LEVEL
   if(t.src)fade(t,level(),s)
   t.part=x=>{if(!active(t)||t.src?.full||x.duration<=(t.src?t.src.buffer.duration:t.at+2))return
@@ -69,7 +78,7 @@ async function start(t,s){
   const buf=await load(t);if(!active(t)||t.src?.full)return
   const fresh=!t.src;play(t,buf,true);if(fresh)fade(t,level(),s);layers()}
 const wanted=()=>{const b=window.storyBeat
-  if(TRY&&chapter()===STAGE&&!past('scene-23'))return b?.frozen&&!b.lights?{file:'',fade:2}:{file:'chapter-2.mp3',fade:b?.lights?3:FADE,level:b?.lights?.6:LEVEL} // Silence while time stands still; the music returns under the train.
+  if(TRY&&chapter()===STAGE&&!past('scene-23'))return {file:'chapter-2.mp3',...b?.lights?{fade:2,level:.6}:b?.frozen?{fade:2,level:.5,under:true}:{fade:FADE,level:LEVEL}} // Faint and underwater while time stands still; clear again under the train.
   let p;for(const x of MUSIC[chapter()]||[]){const h=x.from&&read.querySelector('[data-r="'+x.from+'"]');if(!x.from||h&&h.getBoundingClientRect().top<innerHeight*.6)p=x}return p}
 // On only counts once the browser lets sound through; until then the button offers to start it.
 const awake=()=>want&&ctx?.state==='running'
@@ -78,11 +87,11 @@ function sync(s){
   if(!ctx)return paint()
   const part=want&&!document.hidden?wanted():null,next=part?.file||''
   s??=part?.fade||FADE
-  if(next&&next===now&&part.level&&tracks[now].level!==part.level){const t=tracks[now];t.level=part.level;if(t.src)fade(t,t.level,s)}
+  if(next&&next===now&&part.level&&tracks[now].level!==part.level){const t=tracks[now];t.level=part.level;dive(t,part.under,s);if(t.src)fade(t,t.level,s)}
   if(next!==now){
     const old=tracks[now],out=Math.min(s,5);now=next
     if(old?.src){fade(old,0,out);clearTimeout(old.stop);old.stop=setTimeout(()=>halt(old),out*1000+80)}
-    if(next){const t=track(next);t.level=part.level;clearTimeout(t.stop);start(t,s).then(paint,()=>{if(now===next)now='';paint()})}
+    if(next){const t=track(next);t.level=part.level;dive(t,part.under,.05);clearTimeout(t.stop);start(t,s).then(paint,()=>{if(now===next)now='';paint()})}
   }
   layers()
   paint()
@@ -97,7 +106,8 @@ const warm=()=>{const f=!ctx&&wanted()?.file;if(f)load(track(f)).catch(()=>{})}
 b.addEventListener('pointerenter',warm);b.addEventListener('focus',warm)
 if(want)setTimeout(warm,1200)
 let tick=0;addEventListener('scroll',()=>{tick||=setTimeout(()=>{tick=0;if(ctx)sync()},250)},{passive:true})
-addEventListener('storybeat',()=>{if(ctx)sync()})
+let broke=false
+addEventListener('storybeat',()=>{if(ctx)sync();const b=window.storyBeat;if(b.smash&&!broke&&!b.lights&&awake()&&chapter()===STAGE)ting();broke=b.smash})
 document.addEventListener('visibilitychange',()=>sync(.4))
 paint()
 }
