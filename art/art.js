@@ -3,9 +3,7 @@
 // Its fx is GLSL: move() shifts what is painted, light() adds light and weather on top.
 {
 const base=new URL('.',document.currentScript.src)
-// ?test in the address turns on the full-screen version of a moment and tucks the scene list away.
-const TRY=new URLSearchParams(location.search).has('test')
-let jump=TRY&&window.startAt // A test link opens at its scene even for someone who hasn't read that far.
+let jump=new URLSearchParams(location.search).has('test')&&window.startAt // A test link opens at its scene even for someone who hasn't read that far.
 const px=(x,y)=>`vec2(${(x/1536).toFixed(5)},${(y/1024).toFixed(5)})`
 const ART={
   'Chapter 1 — An Ordinary Summer':{img:'chapter-1.webp',depth:'chapter-1-depth.png',w:1536,h:1024,focus:[.5,.55],rest:.34,
@@ -121,12 +119,12 @@ css.textContent=`
 #read .stage .beats{inset:auto 0 clamp(64px,13vh,130px);left:0;right:0;height:5em;font-size:clamp(24px,2.7vw,38px)}
 #read .stage .beats p{position:absolute;inset:auto 0 0;margin:0 auto;width:min(24em,86vw);text-align:center;font:400 1em/1.35 var(--serif);text-wrap:balance;text-shadow:0 1px 18px #000a;opacity:0;translate:0 14px;transition:opacity .7s,translate .9s}
 #read .stage .beats p.on{opacity:1;translate:0 0;transition-delay:.35s}
-.try .bar{transition:opacity .6s}.try.cinema:not(.peek) .bar:not(:focus-within){opacity:0;pointer-events:none}
-.try #list-btn{display:block}
-@media(min-width:821px){.try main{grid-template-columns:minmax(0,680px);justify-content:center}
-.try nav{display:none;position:fixed;left:0;bottom:0;margin:0;width:340px;max-height:none;padding:20px 24px 40px max(24px,2vw);background:var(--bg);border-right:1px solid var(--line);z-index:2;overscroll-behavior:contain}
-.try nav.open{display:block}.try nav.open button{margin-left:-12px;padding-inline:12px}
-.try #read .open:not(.moment){height:calc(100svh - 54px);max-height:none}}
+.film .bar{transition:opacity .6s}.film.cinema:not(.peek) .bar:not(:focus-within){opacity:0;pointer-events:none}
+.film #list-btn{display:block}
+@media(min-width:821px){.film main{grid-template-columns:minmax(0,680px);justify-content:center}
+.film nav{display:none;position:fixed;left:0;bottom:0;margin:0;width:340px;max-height:none;padding:20px 24px 40px max(24px,2vw);background:var(--bg);border-right:1px solid var(--line);z-index:2;overscroll-behavior:contain}
+.film nav.open{display:block}.film nav.open button{margin-left:-12px;padding-inline:12px}
+.film #read .open:not(.moment){height:calc(100svh - 54px);max-height:none}}
 #read .open div{position:absolute;z-index:1;left:clamp(20px,4vw,48px);right:20px;bottom:clamp(24px,4vw,44px)}
 #read .open span{display:block;font:600 14px/1.4 Inter,sans-serif;margin-bottom:8px}
 #read .open b{display:block;font:300 clamp(38px,5.4vw,72px)/1.02 var(--serif);letter-spacing:-.02em;text-wrap:balance}
@@ -191,10 +189,10 @@ async function live(f,c,a){
 }
 
 const read=document.getElementById('read'),main=document.querySelector('main'),made={}
-// The picture runs from the reading column to the right edge of the window; on phones it fills the width.
-function fit(){const r=read.getBoundingClientRect(),W=document.documentElement.clientWidth,phone=TRY||innerWidth<=820
+// Pictures fill the width of the window.
+function fit(){const r=read.getBoundingClientRect(),W=document.documentElement.clientWidth
   for(const x of read.querySelectorAll('.stage')){x.style.marginRight=r.right-W+'px';x.style.marginLeft=-r.left+'px'}
-  for(const f of read.querySelectorAll('.open')){f.style.marginRight=r.right-W+'px';f.style.marginLeft=phone?-r.left+'px':''
+  for(const f of read.querySelectorAll('.open')){f.style.marginRight=r.right-W+'px';f.style.marginLeft=-r.left+'px'
     if(f.closest('.stage')){f.style.margin=0;continue}
     if(f.classList.contains('moment'))continue
     f.style.marginTop=f===read.firstElementChild?'-'+getComputedStyle(main).paddingTop:'120px'
@@ -203,7 +201,7 @@ function place(){for(const h of read.querySelectorAll('h2.chap')){const g=h.quer
   if(a&&!h.previousElementSibling?.classList.contains('open'))h.before(made[g]??=make(a,g))}
   for(const m of MOMENTS){if(m.el?.isConnected)continue
     let e=read.querySelector('[data-r="'+m.scene+'"]')?.nextElementSibling;while(e&&e.tagName!=='H2'&&!m.line.test(e.textContent))e=e.nextElementSibling
-    if(e&&e.tagName!=='H2'){m.el??=make(m);if(TRY&&!calm.matches)stage(m,e);else e.before(m.el)}}
+    if(e&&e.tagName!=='H2'){m.el??=make(m);if(!calm.matches)stage(m,e);else e.before(m.el)}}
   fit()}
 // Full screen: the picture stays still while the scene's own lines appear over it, one per stretch of scrolling.
 const ACT=.8 // How many screens of scrolling each line gets.
@@ -211,7 +209,7 @@ function stage(m,last){
   const lines=[last];while(!m.from.test(lines[0].textContent)){const p=lines[0].previousElementSibling;if(!p||p.tagName==='H2')break;lines.unshift(p)}
   const box=document.createElement('div'),text=document.createElement('div');box.className='stage';text.className='beats'
   box.style.height=((lines.length+1.6)*ACT+1)*100+'svh';lines[0].before(box);text.append(...lines)
-  m.el.querySelector('.beats')?.remove();m.el.append(text);box.append(m.el);m.box=box;m.lines=lines;m.now=-2;m.el.beat={};act()}
+  m.el.querySelector('.beats')?.remove();m.el.append(text);box.append(m.el);m.box=box;m.lines=lines;m.now=-2;m.el.beat={};setTimeout(act)} // Once the page has finished drawing and scrolling to its place.
 let pinned=false
 function act(){for(const m of MOMENTS){if(!m.box?.isConnected)continue
   const r=m.box.getBoundingClientRect(),i=r.top>0?-1:Math.floor(-r.top/innerHeight/ACT),n=m.lines.length
@@ -219,12 +217,12 @@ function act(){for(const m of MOMENTS){if(!m.box?.isConnected)continue
   if(i===m.now)continue;m.now=i
   m.lines.forEach((p,j)=>p.classList.toggle('on',j===Math.max(0,Math.min(i,n-1))&&i<n+1))
   m.el.beat={frozen:i>=m.freeze,smash:i>=m.smash,lights:i>=n-1};window.storyBeat=m.el.beat;dispatchEvent(new Event('storybeat'))}}
-if(TRY){document.body.classList.add('try');addEventListener('scroll',act,{passive:true});addEventListener('resize',act)
-  // The bar returns when the mouse nears the top, or with a tap on the picture.
-  let peek=0;const show=()=>{document.body.classList.add('peek');clearTimeout(peek);peek=setTimeout(()=>document.body.classList.remove('peek'),2500)}
-  addEventListener('pointermove',e=>{if(pinned&&e.clientY<90)show()},{passive:true})
-  addEventListener('click',e=>{if(e.target.closest('.stage'))show()
-    const n=document.getElementById('nav');if(n.classList.contains('open')&&!e.target.closest('#nav,#list-btn')){n.classList.remove('open');document.getElementById('list-btn').setAttribute('aria-expanded',false)}})}
+document.body.classList.add('film');addEventListener('scroll',act,{passive:true});addEventListener('resize',act)
+// The bar returns when the mouse nears the top, or with a tap on the picture.
+let peek=0;const show=()=>{document.body.classList.add('peek');clearTimeout(peek);peek=setTimeout(()=>document.body.classList.remove('peek'),2500)}
+addEventListener('pointermove',e=>{if(pinned&&e.clientY<90)show()},{passive:true})
+addEventListener('click',e=>{if(e.target.closest('.stage'))show()
+  const n=document.getElementById('nav');if(n.classList.contains('open')&&!e.target.closest('#nav,#list-btn')){n.classList.remove('open');document.getElementById('list-btn').setAttribute('aria-expanded',false)}})
 function land(){if(jump&&read.querySelector('h2[data-r]')){const id=jump;jump='';setTimeout(()=>document.querySelector('#nav [data-id="'+CSS.escape(id)+'"]')?.click(),60)}}
 let tint='',wait=0
 function paint(){let g='',id='';for(const h of read.querySelectorAll('h2[data-r]')){const p=h.previousElementSibling;if(id&&(p?.matches('.open:not(.moment)')?p:h).getBoundingClientRect().top>innerHeight*.55)break;id=h.dataset.r;g=h.querySelector('small')?.textContent||g}

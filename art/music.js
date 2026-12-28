@@ -5,10 +5,10 @@
 const base=new URL('.',document.currentScript.src)
 const MUSIC={
   'Chapter 1 — An Ordinary Summer':[{file:'chapter-1.mp3'}],
-  // 11:59 PM: “Background music gradually fades. The humming becomes louder.” It stops once Harry has boarded.
-  'Chapter 2 — Platform 7':[{file:'chapter-2.mp3'},{from:'scene-20',file:'hum.mp3',fade:9},{from:'scene-23',file:'',fade:5}]
+  // The sounds of time stopping and the train arriving are below; all of it ends once Harry has boarded.
+  'Chapter 2 — Platform 7':[{file:'chapter-2.mp3'},{from:'scene-23',file:'',fade:5}]
 }
-const FADE=2.5,LEVEL=.8
+const FADE=2.5,LEVEL=.65
 const store={get:()=>{try{return localStorage.getItem('music')==='on'}catch{return false}},set:v=>{try{localStorage.setItem('music',v?'on':'off')}catch{}}}
 const read=document.getElementById('read'),tracks={}
 let want=store.get(),ctx,now=''
@@ -23,15 +23,15 @@ const chapter=()=>{let g='';for(const h of read.querySelectorAll('h2.chap')){con
 // Tracks play from memory: Cloudflare Pages does not serve partial files, which Safari needs to stream audio.
 // The first few seconds start at once; longer parts, then the full track, take over at the same moment.
 const FIRST=80000
-// Full-screen test only: sounds that play along with the chapter's music. Rain dies away as time stops; the train arrives with its headlights.
-const TRY=new URLSearchParams(location.search).has('test'),STAGE='Chapter 2 — Platform 7'
+// Sounds that play along with the chapter's music. Rain dies away as time stops; the train arrives with its headlights.
+const STAGE='Chapter 2 — Platform 7'
 const past=id=>{const h=read.querySelector('[data-r="'+id+'"]');return !!h&&h.getBoundingClientRect().top<innerHeight*.6}
 const LAYERS=[
   {file:'rain.mp3',wait:true,level:.35,in:2.5,out:()=>2,on:b=>!b?.frozen},
   {file:'hum.mp3',level:1.2,in:1.2,out:()=>past('scene-23')?5:.6,on:b=>(b?b.lights:past('scene-22'))&&!past('scene-23')}
 ]
 function layers(){
-  if(!TRY||!ctx)return
+  if(!ctx)return
   const here=want&&!document.hidden&&chapter()===STAGE,beat=window.storyBeat
   const clear=!now||!!tracks[now]?.src?.full // The whole track downloads first; the rain waits for it.
   if(here&&clear&&past('scene-20')&&!past('scene-23'))load(track('hum.mp3')).catch(()=>{}) // Ready before the train is.
@@ -54,13 +54,6 @@ function load(t){return t.buf??=(async()=>{
 function fade(t,to,s){const p=t.g.gain,n=ctx.currentTime;p.cancelScheduledValues(n);p.setValueAtTime(p.value,n);p.linearRampToValueAtTime(to,n+s)}
 const OPEN=18000,DEEP=650 // Hz let through: everything, or only the low, muffled part.
 function dive(t,under,s){t.under=!!under;if(!t.f)return;const p=t.f.frequency,n=ctx.currentTime;p.cancelScheduledValues(n);p.setValueAtTime(p.value,n);p.exponentialRampToValueAtTime(under?DEEP:OPEN,n+s)}
-// The drop breaking against his fingertip: a small glass note and a scatter of droplets.
-function ting(){
-  const n=ctx.currentTime+.02,out=ctx.createGain();out.gain.value=.1;out.connect(ctx.destination)
-  for(const [hz,at,vol,len] of [[2093,0,1,2.2],[4435,0,.45,1.3],[6720,0,.2,.6],[3136,.09,.3,1.1],[3951,.17,.22,.9],[2637,.28,.18,1],[4699,.41,.12,.7]]){
-    const o=ctx.createOscillator(),g=ctx.createGain(),t=n+at;o.frequency.value=hz;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+len)
-    o.connect(g).connect(out);o.start(t);o.stop(t+len+.05)}
-  setTimeout(()=>out.disconnect(),3000)}
 function play(t,buf,full){
   const n=ctx.currentTime+.03,s=ctx.createBufferSource(),g=ctx.createGain(),old=t.src
   s.buffer=buf;s.loop=full;s.full=full;s.g=g;s.connect(g).connect(t.g)
@@ -78,7 +71,7 @@ async function start(t,s){
   const buf=await load(t);if(!active(t)||t.src?.full)return
   const fresh=!t.src;play(t,buf,true);if(fresh)fade(t,level(),s);layers()}
 const wanted=()=>{const b=window.storyBeat
-  if(TRY&&chapter()===STAGE&&!past('scene-23'))return {file:'chapter-2.mp3',...b?.lights?{fade:2,level:.6}:b?.frozen?{fade:2,level:.5,under:true}:{fade:FADE,level:LEVEL}} // Faint and underwater while time stands still; clear again under the train.
+  if(chapter()===STAGE&&!past('scene-23'))return {file:'chapter-2.mp3',...b?.lights?{fade:2,level:.48}:b?.frozen?{fade:2,level:.4,under:true}:{fade:FADE,level:LEVEL}} // Faint and underwater while time stands still; clear again under the train.
   let p;for(const x of MUSIC[chapter()]||[]){const h=x.from&&read.querySelector('[data-r="'+x.from+'"]');if(!x.from||h&&h.getBoundingClientRect().top<innerHeight*.6)p=x}return p}
 // On only counts once the browser lets sound through; until then the button offers to start it.
 const awake=()=>want&&ctx?.state==='running'
@@ -105,9 +98,10 @@ addEventListener('pointerup',first);addEventListener('keydown',first)
 const warm=()=>{const f=!ctx&&wanted()?.file;if(f)load(track(f)).catch(()=>{})}
 b.addEventListener('pointerenter',warm);b.addEventListener('focus',warm)
 if(want)setTimeout(warm,1200)
-let tick=0;addEventListener('scroll',()=>{tick||=setTimeout(()=>{tick=0;if(ctx)sync()},250)},{passive:true})
-let broke=false
-addEventListener('storybeat',()=>{if(ctx)sync();const b=window.storyBeat;if(b.smash&&!broke&&!b.lights&&awake()&&chapter()===STAGE)ting();broke=b.smash})
+// A jump across the story passes over other chapters: wait until the page slows down before changing the sound.
+let tick=0,seen=scrollY
+function settle(){const f=Math.abs(scrollY-seen)>innerHeight*1.5;seen=scrollY;tick=f?setTimeout(settle,250):0;if(!f&&ctx)sync()}
+for(const e of ['scroll','storybeat'])addEventListener(e,()=>{tick||=setTimeout(settle,250)},{passive:true})
 document.addEventListener('visibilitychange',()=>sync(.4))
 paint()
 }
