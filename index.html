@@ -55,12 +55,8 @@ button,#ng{transition:color .2s,background-color .2s,box-shadow .25s,opacity .2s
 #read details{margin:20px 0;border-block:1px solid var(--line);padding:12px 0;font:15px/1.55 Inter,sans-serif}
 #read summary{cursor:pointer;font-weight:600;padding:6px 0}
 #read h3{font:400 27px/1.25 var(--serif);margin:40px 0 18px}
-.interlude{display:block;color:var(--ink);text-decoration:none;padding:12px 0}
-.interlude:hover,.interlude small{color:var(--red)}
-.interlude small{display:block;font:600 14px/1.5 Inter,system-ui,sans-serif;margin-bottom:6px}
-#read .interlude{margin-top:56px;border-top:1px solid var(--line);padding-top:20px;scroll-margin-top:76px}
-#read .interlude small{margin-bottom:12px}
-#read .interlude iframe{display:block;width:100%;height:72vh;height:72svh;border:1px solid var(--line);border-radius:6px}
+#read blockquote{margin:24px 0;padding:16px;background:var(--soft);border-left:2px solid var(--red);font:15px/1.65 monospace;overflow-wrap:anywhere;white-space:pre-line}
+#read hr{width:40px;margin:40px auto;border:0;border-top:1px solid var(--mute)}
 #read .trail{scroll-margin-top:90px}
 
 details{position:relative;font:15px/1.5 Inter,system-ui,sans-serif;color:var(--mute)}
@@ -100,31 +96,8 @@ async function save(id){clearTimeout(tm[id]);if(busy.has(id)||!dirty.has(id))ret
  catch(e){dirty.add(id);stat('Not saved yet. Trying again…',1);tm[id]=setTimeout(()=>save(id),6000)}
  finally{busy.delete(id)}}
 function nav(){const n=$('nav'),was={};for(const b of n.querySelectorAll('[data-id]'))was[b.dataset.id]=b.offsetTop;build(n);if(!calm.matches)for(const b of n.querySelectorAll('[data-id]')){const d=was[b.dataset.id]-b.offsetTop;if(d)b.animate?.([{transform:'translateY('+d+'px)'},{transform:'none'}],{duration:260,easing:ease})}}
-function interlude(){
- const link=el('a','interlude')
- link.href='voss/part-1/'
- link.onclick=e=>{
-  if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return
-  e.preventDefault()
-  open('scene-72',1)
-  const panel=$('voss-interlude')
-  panel.scrollIntoView({behavior:how()})
-  panel.querySelector('iframe').focus({preventScroll:true})
- }
- link.append(el('small','','Interlude · The Man Who Wanted Tomorrow'),'Part I — The Scientist →')
- return link
-}
-function interludeReader(){
- const panel=el('section','interlude'),frame=el('iframe')
- panel.id='voss-interlude'
- frame.title='The Man Who Wanted Tomorrow · Part I — The Scientist'
- frame.loading='lazy'
- frame.src='voss/part-1/?view=interlude'
- panel.append(el('small','','Interlude · Adrian Voss'),frame)
- return panel
-}
 function build(n){n.replaceChildren();
- for(const [g,a] of groups()){n.append(el('h2','',g||'No chapter'));for(const s of a){const b=el('button','',s.title||'Untitled');b.dataset.id=s.id;b.setAttribute('aria-current',s.id===cur);b.onclick=()=>open(s.id,1);n.append(b);if(ro&&s.id==="scene-72")n.append(interlude())}}
+ for(const [g,a] of groups()){n.append(el('h2','',g||'No chapter'));for(const s of a){const b=el('button','',s.title||'Untitled');b.dataset.id=s.id;b.setAttribute('aria-current',s.id===cur);b.onclick=()=>open(s.id,1);n.append(b)}}
  if(ro)return;const a=el('button','add','Add a scene');a.onclick=()=>add();const c=el('button','add','Start a new chapter');c.onclick=()=>add('Chapter '+([...groups().keys()].filter(g=>/^chapter/i.test(g)).length+1));n.append(a,c);
  const t=Object.values(S).filter(s=>s.trash);if(t.length){n.append(el('h2','','Trash (tap to restore)'));for(const s of t){const b=el('button','',s.title||'Untitled');b.onclick=()=>{s.trash=false;touch(s.id,0);open(s.id)};n.append(b)}}
  $('gs').replaceChildren(...[...groups().keys()].map(g=>{const o=el('option');o.value=g;return o}))}
@@ -309,6 +282,14 @@ function chapterSix(r,scene){
 
 function read(a){const r=$('read'),from=a.findIndex(s=>s.id===far);r.replaceChildren();$('again').hidden=!Object.keys(picks).length;
  for(const [i,s] of a.entries()){const h=el('h2','');if(s.group!==a[i-1]?.group){h.className='chap';h.append(el('small','',s.group||'No chapter'))}h.append(s.title);h.dataset.r=s.id;h.style.scrollMarginTop='80px';r.append(h);
+  if(s.interlude){
+   for(const {tag,text,speaker} of s.interlude){
+    const node=el(tag,tag==='p'&&speaker?'say':'',text)
+    if(speaker)node.prepend(el('b','',speaker))
+    r.append(node)
+   }
+   continue
+  }
   if(s.id==='scene-57')exploration().wallet(r)
   if(['scene-62','scene-64','scene-65'].includes(s.id)){
    if(!chapterSix(r,s)&&i>=from)return
@@ -325,7 +306,7 @@ function read(a){const r=$('read'),from=a.findIndex(s=>s.id===far);r.replaceChil
    if(on)r.append(line(L[j]))}
   // Nothing after an unanswered choice is shown, unless the reader jumped past it from the scene list.
   if(wait&&i>=from)return
-  if(ro&&s.id==='scene-72')r.append(interludeReader())
+  if(s.id==='scene-72'&&!S['voss-1-scene-1']){const link=el('a','lab','Part I — The Scientist →');link.href='voss/part-1/';r.append(link)}
  }}
 $('again').onclick=()=>{const old=picks,at=cur,was=far;picks={};far='';ls.set('picks',picks);open(live()[0].id,2);say('Your choices were cleared.','Undo',()=>{picks=old;far=was;ls.set('picks',picks);open(at,2)})};
 for(const [i,k] of [['nt','title'],['ng','group'],['nb','body']])$(i).oninput=()=>{const s=S[cur];if(!s)return;s[k]=$(i).value;touch(cur);if(k==='title')document.querySelector('nav [data-id="'+cur+'"]').textContent=s.title||'Untitled';if(k==='body'){count();grow()}};
@@ -349,14 +330,40 @@ const flush=()=>{for(const id of dirty)save(id)};document.addEventListener('visi
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(S[h]&&h!==cur)open(h,1)});
 function drafts(){for(const id in S){const v=ls.get('draft-'+id);if(!v)continue;if(v.body===S[id].body&&v.title===S[id].title)ls.del('draft-'+id);else{say('This device has unsaved changes to “'+S[id].title+'”.','Use them',()=>{Object.assign(S[id],v);touch(id,0);open(id)});break}}}
 function got(q){if(q.metadata.fromCache&&!ready)return;const seen=new Set,was=JSON.stringify(S);
- for(const d of q.docs){seen.add(d.id);if(!dirty.has(d.id)&&!busy.has(d.id)){const v=d.data();S[d.id]={id:d.id,title:v.title||'',body:v.body||'',group:v.group||'',order:v.order||0,trash:!!v.trash}}}
+ for(const d of q.docs){seen.add(d.id);if(!dirty.has(d.id)&&!busy.has(d.id)){const v=d.data();S[d.id]={id:d.id,interlude:v.interlude,title:v.title||'',body:v.body||'',group:v.group||'',order:v.order||0,trash:!!v.trash}}}
  for(const id in S)if(!seen.has(id)&&!dirty.has(id)&&!busy.has(id))delete S[id];
  const first=!ready;ready=true;if(!first&&JSON.stringify(S)===was)return;
  if(first){stat(ro?'':'Saved');if(!ro)drafts()}
  if(!S[cur]||S[cur].trash)cur=(S[ls.get('last')]&&!S[ls.get('last')].trash?ls.get('last'):(S['scene-01']&&!S['scene-01'].trash?'scene-01':live()[0]?.id))||'';
  if(first)far=cur;nav();show();if(first){if(cur!==live()[0]?.id&&(ro||mode==='read')){history.scrollRestoration='manual';hold=Date.now()+600;const go=()=>document.querySelector('[data-r="'+cur+'"]')?.scrollIntoView({behavior:'instant'}),y=(go(),scrollY);document.fonts?.ready.then(()=>{if(Math.abs(scrollY-y)<3)go()})}const b=$('nav').querySelector('[aria-current=true]'),n=$('nav');if(b)n.scrollTop=b.offsetTop-n.clientHeight/2}}
-// Public site: the story comes from scenes.json and visitors can only read it.
-async function local(){const r=await fetch('scenes.json',{cache:'no-cache'});if(!r.ok)throw Error(r.status);const all=await r.json();
+// Read the standalone edition into the main scene list, keeping its own numbering.
+async function loadInterlude(){
+ const res=await fetch('voss/part-1/',{signal:AbortSignal.timeout(6000)})
+ if(!res.ok)throw Error(res.status)
+ const doc=new DOMParser().parseFromString(await res.text(),'text/html')
+ const sections=[...doc.querySelectorAll('article > section')]
+ if(sections.length!==6)throw Error('Incomplete Part I')
+ return sections.map(section=>{
+  const interlude=[...section.children].filter(n=>n.matches('p,hr,blockquote')).map(n=>{
+   const speaker=n.querySelector('strong')?.textContent||''
+   n.querySelector('strong')?.remove()
+   for(const br of n.querySelectorAll('br'))br.replaceWith('\n')
+   return {tag:n.localName,text:n.textContent,speaker}
+  })
+  const body=interlude.map(x=>(x.speaker?x.speaker+': ':'')+x.text).join('\n\n')
+  const title=section.querySelector('small').textContent+' — '+section.querySelector('h2').textContent
+  return {id:'voss-1-'+section.id,group:'The Man Who Wanted Tomorrow · Part I — The Scientist',title,body,interlude}
+ })
+}
+async function local(){
+ const [r,part]=await Promise.all([fetch('scenes.json',{cache:'no-cache'}),loadInterlude().catch(()=>[])])
+ if(!r.ok)throw Error(r.status)
+ const all=await r.json(),at=all.findIndex(s=>s.id==='scene-72')
+ if(at>=0){
+  const start=all[at].order,step=((all[at+1]?.order??start+1)-start)/(part.length+1)
+  part.forEach((scene,i)=>scene.order=start+step*(i+1))
+  all.splice(at+1,0,...part)
+ }
  return{collection:()=>({onSnapshot:f=>f({metadata:{fromCache:false},docs:all.map(({id,...v})=>({id,data:()=>v}))})})}}
 const file=async({filename,data})=>{const a=el('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/plain'}));a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
 const fail=()=>stat('Could not open the story. Reload the page.',1);

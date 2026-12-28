@@ -37,13 +37,6 @@ strong{display:block;margin-bottom:4px}
 blockquote{font:15px/1.75 ui-monospace,monospace;background:var(--soft);padding:16px 20px;margin:24px 0;border-left:2px solid var(--red);overflow-wrap:anywhere}
 hr{width:40px;border:0;border-top:1px solid var(--mute);margin:40px auto}
 footer{padding:36px 0 80px;flex-wrap:wrap}
-.embedded header{padding:24px 0}
-.embedded h1{font-size:clamp(32px,7vw,46px)}
-.embedded article{font-size:19px;line-height:1.65}
-.embedded nav{padding-inline:5.5%}
-.embedded section{padding:28px 0}
-.embedded h2{font-size:30px;margin-bottom:20px}
-.embedded footer{padding:24px 0}
 </style></head><body>
 <nav><a href="../../">← The Last Train</a><details><summary>Scenes</summary><div><a href="#scene-1">1 · Earth</a><a href="#scene-2">2 · Dr Adrian Voss</a><a href="#scene-3">3 · The Discrepancy</a><a href="#scene-4">4 · The Forgotten Investigations</a><a href="#scene-5">5 · As Much as It Takes</a><a href="#scene-6">6 · Something Is Visiting Us</a><a href="../part-2/">Part II — The Passenger →</a></div></details></nav>
 <article><header><div class="intro">The Man Who Wanted Tomorrow</div><h1>The Scientist</h1><small>Part I · Adrian Voss</small></header>
@@ -350,29 +343,7 @@ footer{padding:36px 0 80px;flex-wrap:wrap}
 <blockquote>How does one enter the overlapping region?</blockquote>
 </section><footer><a href="../part-2/">Part II — The Passenger →</a><a href="../../">Return to Harry’s story</a></footer></article>
 <script>
-const params=new URLSearchParams(location.search)
-if(params.get('view')==='interlude'){
- document.body.classList.add('embedded')
- const full=document.querySelector('nav > a')
- full.href='./'
- full.target='_blank'
- full.rel='noopener'
- full.textContent='Open full page ↗'
- document.querySelector('details a[href="../part-2/"]').remove()
- for(const link of document.querySelectorAll('details a[href^="#scene-"]')){
-  link.onclick=e=>{
-   e.preventDefault()
-   const heading=document.querySelector(link.hash)
-   scrollBy(0,heading.getBoundingClientRect().top-document.querySelector('nav').offsetHeight)
-  }
- }
- const end=document.createElement('small')
- end.textContent='End of Part I'
- document.querySelector('footer').replaceChildren(end)
- const key='interlude-voss-1-scroll'
- addEventListener('load',()=>{try{scrollTo(0,Number(sessionStorage.getItem(key))||0)}catch{}})
- addEventListener('scroll',()=>{try{sessionStorage.setItem(key,scrollY)}catch{}},{passive:true})
-}else if(params.get('from')==='chapter-6'){
+if(new URLSearchParams(location.search).get('from')==='chapter-6'){
  const back=document.querySelector('footer a:last-child')
  back.href='../../#scene-72'
  back.textContent='← Return to Harry’s story · Chapter 6'
