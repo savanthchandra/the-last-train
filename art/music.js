@@ -6,7 +6,9 @@ const base=new URL('.',document.currentScript.src)
 const MUSIC={
   'Chapter 1 — An Ordinary Summer':[{file:'chapter-1.mp3'}],
   // The sounds of time stopping and the train arriving are below; all of it ends once Harry has boarded.
-  'Chapter 2 — Platform 7':[{file:'chapter-2.mp3'},{from:'scene-23',file:'',fade:5}]
+  'Chapter 2 — Platform 7':[{file:'chapter-2.mp3'},{from:'scene-23',file:'',fade:5}],
+  // 11:59 PM: softer, with the hum of the train beside it (see LAYERS). Silence when Harry wakes, then the tune returns, fainter, until the story is back on the train.
+  'Chapter 3 — The Disappearance':[{file:'chapter-3.mp3',level:.65},{from:'scene-29',file:'chapter-3.mp3',level:.48,fade:2},{from:'scene-32',file:'',fade:2},{from:'scene-33',file:'chapter-3.mp3',level:.4,fade:5},{from:'scene-34',file:'',fade:5}]
 }
 const FADE=2.5,LEVEL=.65
 const store={get:()=>{try{return localStorage.getItem('music')==='on'}catch{return false}},set:v=>{try{localStorage.setItem('music',v?'on':'off')}catch{}}}
@@ -24,18 +26,19 @@ const chapter=()=>{let g='';for(const h of read.querySelectorAll('h2.chap')){con
 // The first few seconds start at once; longer parts, then the full track, take over at the same moment.
 const FIRST=80000
 // Sounds that play along with the chapter's music. Rain dies away as time stops; the train arrives with its headlights.
-const STAGE='Chapter 2 — Platform 7'
+const STAGE='Chapter 2 — Platform 7',PAST='Chapter 3 — The Disappearance'
 const past=id=>{const h=read.querySelector('[data-r="'+id+'"]');return !!h&&h.getBoundingClientRect().top<innerHeight*.6}
 const LAYERS=[
-  {file:'rain.mp3',wait:true,level:.35,in:2.5,out:()=>2,on:b=>!b?.frozen},
-  {file:'hum.mp3',level:1.2,in:1.2,out:()=>past('scene-23')?5:.6,on:b=>(b?b.lights:past('scene-22'))&&!past('scene-23')}
+  {file:'rain.mp3',wait:true,level:.35,in:2.5,out:()=>2,on:(b,g)=>g===STAGE&&!b?.frozen},
+  {file:'hum.mp3',level:1.2,in:1.2,out:()=>past('scene-32')?2:past('scene-23')?5:.6,
+    on:(b,g)=>g===STAGE?(b?b.lights:past('scene-22'))&&!past('scene-23'):g===PAST&&past('scene-29')&&!past('scene-32')}
 ]
 function layers(){
   if(!ctx)return
-  const here=want&&!document.hidden&&chapter()===STAGE,beat=window.storyBeat
+  const g=chapter(),here=want&&!document.hidden,beat=window.storyBeat
   const clear=!now||!!tracks[now]?.src?.full // The whole track downloads first; the rain waits for it.
-  if(here&&clear&&past('scene-20')&&!past('scene-23'))load(track('hum.mp3')).catch(()=>{}) // Ready before the train is.
-  for(const l of LAYERS){const t=track(l.file),on=!!(here&&l.on(beat));if(on===!!t.live||on&&l.wait&&!clear)continue
+  if(here&&clear&&(g===STAGE&&past('scene-20')&&!past('scene-23')||g===PAST&&past('scene-28')&&!past('scene-32')))load(track('hum.mp3')).catch(()=>{}) // Ready before the train is.
+  for(const l of LAYERS){const t=track(l.file),on=!!(here&&l.on(beat,g));if(on===!!t.live||on&&l.wait&&!clear)continue
     t.live=on;clearTimeout(t.stop)
     if(on){t.level=l.level;start(t,l.in).catch(()=>{t.live=false})}
     else if(t.src){const s=l.out(beat);fade(t,0,s);t.stop=setTimeout(()=>halt(t),s*1000+80)}}}

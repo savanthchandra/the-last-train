@@ -47,7 +47,37 @@ vec3 light(vec3 c,vec2 q){
  float warm=smoothstep(.1,.4,c.r-c.b)*(1.-smoothstep(.2,.34,q.x));
  c*=1.+warm*.05*(sin(t*2.3)+.6*sin(t*5.1));
  float g=length((q-${px(964,597)})*asp);
- return c+vec3(1.,.08,.05)*(.5+.5*sin(t*1.2))*.16*smoothstep(.045,0.,g);}`}
+ return c+vec3(1.,.08,.05)*(.5+.5*sin(t*1.2))*.16*smoothstep(.045,0.,g);}`},
+  'Chapter 3 — The Disappearance':{img:'chapter-3.webp',depth:'chapter-3-depth.png',w:1536,h:1024,focus:[.59,.52],rest:.16,
+    alt:'The same station seven years earlier, on a rainy night. Two children run across a warm, lamplit waiting hall towards a bookstall and a toy stall. To the right, a rusted barricade with a red warning lamp closes off a dark, overgrown platform.',
+    // The hall is alive: rain on the windows, breathing lamps, drifting dust. Beyond the barricade only the rain and the red lamp move.
+    fx:`vec2 move(vec2 q){float wet=smoothstep(.67,.76,q.y);
+ q.x+=wet*.00045*sin(q.y*190.+t*1.7)*sin(q.y*61.-t*1.1);return q;}
+float drop(vec2 p,float n,float sp,float len){p.x+=p.y*.07;p*=vec2(n,n*len);float col=floor(p.x);p.y-=t*sp+hash(vec2(col,7.))*50.;
+ float h=hash(vec2(col,floor(p.y)));vec2 f=fract(p);
+ return step(.5,h)*smoothstep(.075,0.,abs(f.x-.5+.5*(h-.75)))*smoothstep(0.,.55,f.y)*smoothstep(1.,.72,f.y);}
+float dust(vec2 p,float n){p*=n;p+=vec2(t*.05,-t*.03);vec2 c=floor(p),f=fract(p)-.5;float h=hash(c);
+ vec2 o=.32*vec2(sin(t*.3+h*40.),cos(t*.23+h*70.));
+ return step(.62,h)*smoothstep(.02+.03*h,0.,length(f-o))*(.45+.55*sin(t*.7+h*90.));}
+float lamp(vec2 q,vec2 at,float r){return smoothstep(r,0.,length((q-at)*asp));}
+vec3 light(vec3 c,vec2 q){
+ vec2 p=q*asp+look;float cold=smoothstep(.02,.09,c.b-c.r);
+ vec2 w=box(q,${px(122,130)},${px(268,498)},.006),x=box(q,${px(336,208)},${px(430,452)},.006),y=box(q,${px(518,276)},${px(590,492)},.006);
+ float panes=w.x*w.y+x.x*x.y+y.x*y.y;
+ c+=vec3(.6,.7,.95)*(drop(p+1.7,110.,3.4,.09)+drop(p+.9,80.,3.8,.08))*panes*cold*.16;
+ vec2 o=box(q,${px(1205,120)},${px(1492,535)},.02);
+ c+=vec3(.62,.62,.95)*(.6*drop(p+.3,120.,3.2,.09)+drop(p,85.,3.8,.08))*o.x*o.y*smoothstep(.06,.17,c.b-c.r*.6)*.2;
+ float hall=1.-smoothstep(.70,.715,q.x),warm=smoothstep(.1,.4,c.r-c.b)*hall;
+ float cyc=fract(t/13.),dip=step(.9,cyc)*step(.5,hash(vec2(floor(t*15.),3.)));
+ float a=lamp(q,${px(471,203)},.34),b=lamp(q,${px(712,322)},.2),d=lamp(q,${px(905,265)},.24),e=lamp(q,${px(969,346)},.2);
+ c*=1.+warm*.05*(sin(t*1.3+q.x*6.)+.5*sin(t*3.1));
+ c+=vec3(1.,.66,.28)*hall*(.1*a*a*(1.+.25*sin(t*1.7))+.09*b*b*(1.+.3*sin(t*2.1+2.))+.09*d*d*(1.+.3*sin(t*1.5+4.))+.08*e*e);
+ c*=1.-dip*.4*d*hall;
+ c+=vec3(1.,.8,.5)*(dust(p*1.+look,17.)+.7*dust(p+3.1,28.))*hall*(.05+.5*max(max(a,b),max(d,e)))*smoothstep(.75,.55,q.y);
+ float beat=.5+.5*sin(t*1.5);vec2 r=(q-${px(1346,543)})*asp;
+ c+=vec3(1.,.07,.05)*beat*(.3*smoothstep(.028,0.,length(r))+.16*smoothstep(.12,0.,length(r))*smoothstep(.12,0.,length(r)));
+ float red=smoothstep(.12,.4,c.r-c.b)*smoothstep(.72,.75,q.y)*smoothstep(.83,.85,q.x);
+ return c*(1.+red*.35*(beat*2.-1.));}`}
 }
 // Pictures inside a scene, placed just before the line that matches `line`.
 // k goes from 0 to 1 as the reader scrolls the picture up; spin is the time since then.
