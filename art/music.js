@@ -23,6 +23,17 @@ const chapter=()=>{let g='';for(const h of read.querySelectorAll('h2.chap')){con
 // Tracks play from memory: Cloudflare Pages does not serve partial files, which Safari needs to stream audio.
 // The first part starts at once, then the full track takes over at the same moment.
 const FIRST=240000
+// The rain lies under the music in one chapter and stops dead when time does. Only in the full-screen test for now.
+const RAIN={file:'rain.mp3',in:'Chapter 2 — Platform 7'},TRY=new URLSearchParams(location.search).has('test')
+const past=id=>{const h=read.querySelector('[data-r="'+id+'"]');return !!h&&h.getBoundingClientRect().top<innerHeight*.6}
+let wet=false
+function weather(){
+  if(!TRY||!ctx)return
+  const on=want&&!document.hidden&&chapter()===RAIN.in&&!window.storyBeat?.frozen
+  if(on===wet)return;wet=on;const t=track(RAIN.file)
+  if(on){clearTimeout(t.stop);t.live=true;start(t,2.5)}
+  else{t.live=false;const s=window.storyBeat?.frozen?.05:1.5;if(t.src){fade(t,0,s);clearTimeout(t.stop);t.stop=setTimeout(()=>halt(t),s*1000+80)}}}
+const active=t=>t.live||now===t.file
 function track(file){return tracks[file]??={file,at:0,since:0,src:null,g:null,stop:0,buf:null,part:null}}
 function load(t){return t.buf??=(async()=>{
   const r=await fetch(new URL(t.file,base));if(!r.ok)throw Error(r.status)
@@ -38,16 +49,18 @@ function play(t,buf,full){
   if(old){t.at+=n-t.since;g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(1,n+.06);old.g.gain.setValueAtTime(1,n);old.g.gain.linearRampToValueAtTime(0,n+.06);old.stop(n+.1)}
   if(full)t.at%=buf.duration
   s.start(n,t.at);t.src=s;t.since=n}
-function halt(t){if(!t.src)return;t.at+=ctx.currentTime-t.since;if(t.src.full)t.at%=t.src.buffer.duration;t.src.stop();t.src=null;if(now!==t.file)t.buf=null} // Frees the memory; the browser cache keeps the file.
+function halt(t){if(!t.src)return;t.at+=ctx.currentTime-t.since;if(t.src.full)t.at%=t.src.buffer.duration;t.src.stop();t.src=null;if(!active(t))t.buf=null} // Frees the memory; the browser cache keeps the file.
 async function start(t,s){
   if(!t.g){t.g=ctx.createGain();t.g.gain.value=0;t.g.connect(ctx.destination)}
   if(t.src)fade(t,LEVEL,s)
-  t.part=x=>{if(now!==t.file||t.src)return;play(t,x,false);fade(t,LEVEL,s);paint()}
-  const buf=await load(t);if(now!==t.file||t.src?.full)return
+  t.part=x=>{if(!active(t)||t.src)return;play(t,x,false);fade(t,LEVEL,s);paint()}
+  const buf=await load(t);if(!active(t)||t.src?.full)return
   const fresh=!t.src;play(t,buf,true);if(fresh)fade(t,LEVEL,s)}
-const wanted=()=>{let p;for(const x of MUSIC[chapter()]||[]){const h=x.from&&read.querySelector('[data-r="'+x.from+'"]');if(!x.from||h&&h.getBoundingClientRect().top<innerHeight*.6)p=x}return p}
+const wanted=()=>{const b=window.storyBeat;if(b?.frozen&&chapter()===RAIN.in&&!past('scene-23'))return b.lights?{file:'hum.mp3',fade:4}:{file:'',fade:.12} // Time stops: silence, until the train.
+  let p;for(const x of MUSIC[chapter()]||[]){const h=x.from&&read.querySelector('[data-r="'+x.from+'"]');if(!x.from||h&&h.getBoundingClientRect().top<innerHeight*.6)p=x}return p}
 function paint(){b.setAttribute('aria-pressed',want);b.classList.toggle('loading',!!(want&&now&&!tracks[now].src));b.classList.toggle('playing',!!(want&&now&&ctx?.state==='running'&&tracks[now].src))}
 function sync(s){
+  weather()
   if(!ctx)return paint()
   const part=want&&!document.hidden?wanted():null,next=part?.file||''
   s??=part?.fade||FADE
@@ -64,6 +77,7 @@ b.onclick=()=>{want=!want;store.set(want);if(want)wake();else sync(.6)}
 const first=e=>{if(b.contains(e.target))return;if(want)wake();removeEventListener('pointerup',first);removeEventListener('keydown',first)}
 addEventListener('pointerup',first);addEventListener('keydown',first)
 let tick=0;addEventListener('scroll',()=>{tick||=setTimeout(()=>{tick=0;if(ctx)sync()},250)},{passive:true})
+addEventListener('storybeat',()=>{if(ctx)sync()})
 document.addEventListener('visibilitychange',()=>sync(.4))
 paint()
 }
