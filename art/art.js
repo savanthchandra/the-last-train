@@ -429,7 +429,7 @@ css.textContent=`
 .film .bar{transition:opacity .6s}.film.cinema:not(.peek) .bar:not(:focus-within){opacity:0;pointer-events:none}
 .film #list-btn{display:block}
 @media(min-width:821px){.film main{grid-template-columns:minmax(0,680px);justify-content:center}
-.film nav{display:none;position:fixed;left:0;bottom:0;margin:0;width:340px;max-height:none;padding:20px 24px 40px max(24px,2vw);background:var(--bg);border-right:1px solid var(--line);z-index:2;overscroll-behavior:contain}
+.film nav{display:none;position:fixed;left:0;bottom:0;align-self:stretch;margin:0;width:340px;max-height:none;padding:20px 24px 40px max(24px,2vw);background:var(--bg);border-right:1px solid var(--line);z-index:2;overscroll-behavior:contain}
 .film nav.open{display:block}.film nav.open button{margin-left:-12px;padding-inline:12px}
 .film #read .open:not(.moment){height:calc(100svh - 54px);max-height:none}}
 #read .open div{position:absolute;z-index:1;left:clamp(20px,4vw,48px);right:20px;bottom:clamp(24px,4vw,44px)}
